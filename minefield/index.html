@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minefield</title>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="../options.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="home" href="../index.html">Home</a>
+
+  <div class="options">
+    <button type="button" id="options-toggle" class="options-toggle" aria-expanded="false" aria-controls="options-panel">
+      Options
+      <span class="chevron" aria-hidden="true"></span>
+    </button>
+
+    <div id="options-panel" class="options-panel" tabindex="-1" hidden>
+      <fieldset class="setting">
+        <legend>Difficulty</legend>
+        <div class="segmented three">
+          <label class="segment">
+            <input type="radio" name="level" value="easy" checked>
+            <span>Easy</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="level" value="medium">
+            <span>Medium</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="level" value="hard">
+            <span>Hard</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Appearance</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="theme" value="dark">
+            <span>Dark</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="group">
+        <button type="button" id="sound-toggle" class="option-row sound-toggle" role="switch" aria-checked="true">Sound</button>
+      </div>
+
+      <div class="group">
+        <button type="button" id="score-reset" class="option-row score-reset" aria-disabled="true">Reset best times</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="game">
+    <header class="masthead">
+      <h1>Minefield</h1>
+    </header>
+
+    <section class="score-wrap" aria-label="Score">
+      <dl class="score">
+        <div class="score-item">
+          <dt>Mines</dt>
+          <dd id="mines">10</dd>
+        </div>
+        <div class="score-item">
+          <dt>Time</dt>
+          <dd id="time">0</dd>
+        </div>
+        <div class="score-item">
+          <dt>Best</dt>
+          <dd id="best">–</dd>
+        </div>
+      </dl>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <div id="field" class="field" role="group" aria-label="Minefield"></div>
+
+    <div class="actions">
+      <button type="button" id="flag-mode" class="restart secondary" aria-pressed="false">Flag</button>
+      <button type="button" id="restart" class="restart">New game</button>
+    </div>
+  </main>
+
+  <script src="../sound.js"></script>
+  <script src="../menu.js"></script>
+  <script src="logic.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

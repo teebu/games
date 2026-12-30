@@ -1,13 +1,15 @@
 # Games
 
-Tic-Tac-Toe and Battleship for the browser, in light or dark, against the
-computer or a friend. No frameworks: plain HTML, CSS and JavaScript, with a
+Tic-Tac-Toe, Battleship and Minefield for the browser, in light or dark. No frameworks: plain HTML, CSS and JavaScript, with a
 small Cloudflare Worker for online play.
 
 | Game | Modes | Computer levels |
 | --- | --- | --- |
 | Tic-Tac-Toe | 2 players on one screen, computer, online | Easy, Medium, Hard |
 | Battleship | Computer, online | Easy, Hard |
+| Minefield | Single player | Easy, Medium, Hard |
+
+In Minefield, tap to dig and hold (or right-click) to flag.
 
 ## Run locally
 
@@ -63,7 +65,7 @@ new page or asset to that list.
 ## Layout
 
 - `index.html` - home page
-- `tictactoe/`, `battleship/` - the games and their tests
+- `tictactoe/`, `battleship/`, `minefield/` - the games and their tests
 - `shared.css`, `options.css`, `theme.js`, `menu.js`, `friend.js`, `sound.js` - shared by the pages
 - `server/` - Worker, game rules for online play, and build script
 
