@@ -54,7 +54,9 @@
     typeof window.TicTacToeScore.createScoreTracker === "function"
     ? window.TicTacToeScore.createScoreTracker(window)
     : {
-        record: function () {}
+        record: function () {},
+        startMatch: function () {},
+        endMatch: function () {}
       };
 
   var board = Array(9).fill("");
@@ -376,6 +378,7 @@
       if (friend) {
         friend.stop();
       }
+      score.endMatch();
       restart(input);
       if (isOnline() && friend) {
         friend.start();
@@ -421,12 +424,14 @@
         })[0];
         back.checked = true;
         friend.stop();
+        score.endMatch();
         showLevelSetting();
         restart();
       },
       mount: document.querySelector(".board-wrap"),
       onConnect: function (host) {
         myMark = host ? "X" : "O";
+        score.startMatch();
         restart();
       },
       onData: function (message) {

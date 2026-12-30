@@ -335,10 +335,11 @@
       }
     }
     document.addEventListener("visibilitychange", sendAway);
-    // Going Home or closing the tab ends the game at once, with no 30s wait.
+    // Going Home, Back or closing the tab ends the game at once. The browser may
+    // bring this page back as it was, so leave online mode now, not on close.
     window.addEventListener("pagehide", function () {
-      if (socket) {
-        socket.close();
+      if (socket || !panel.hidden) {
+        options.onCancel();
       }
     });
 
