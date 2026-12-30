@@ -23,6 +23,13 @@
       wrapper.contains(node));
   }
 
+  // Online brings up the invite card, which the open panel would cover.
+  panel.addEventListener("change", function (event) {
+    if (event.target.name === "mode" && event.target.value === "online") {
+      setOpen(false);
+    }
+  });
+
   toggle.addEventListener("click", function () {
     setOpen(!isOpen());
   });

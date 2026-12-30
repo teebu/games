@@ -41,7 +41,9 @@
     title.id = "friend-title";
     var note = element("p", "friend-note");
     note.setAttribute("role", "status");
-    var display = element("p", "friend-code");
+    var display = element("button", "friend-code");
+    display.type = "button";
+    display.title = "Copy code";
     var copy = element("button", "restart", "Copy link");
     copy.type = "button";
     var form = element("form", "friend-join");
@@ -181,6 +183,7 @@
       note.textContent = hosting ? "Send the link, or read out the code." : "";
       display.hidden = copy.hidden = !hosting;
       form.hidden = false;
+      card.focus();
     }
 
     function close() {
@@ -323,6 +326,16 @@
       var failed = function () { window.prompt("Copy this link:", address); };
       if (navigator.clipboard) {
         navigator.clipboard.writeText(address).then(done, failed);
+      } else {
+        failed();
+      }
+    });
+
+    display.addEventListener("click", function () {
+      var shown = code;
+      var failed = function () { window.prompt("Copy this code:", shown); };
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(shown).then(function () { note.textContent = "Code copied."; }, failed);
       } else {
         failed();
       }

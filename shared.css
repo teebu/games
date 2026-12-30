@@ -283,10 +283,26 @@ h1 {
 
 .friend-code {
   margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: 0.1em;
-  user-select: all;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The display rules above must not undo hiding it. */
+.friend-code[hidden] {
+  display: none;
+}
+
+.friend-code:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 4px;
 }
 
 .friend-card > .restart {
