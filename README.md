@@ -30,6 +30,9 @@ the 8-character code. The game starts when both players press **Ready**.
 The server enforces the rules and the clock: 30 seconds a turn, 2 minutes to
 place a Battleship fleet. Three missed turns in a row forfeits the game.
 
+To limit abuse, each address may open about 30 connections a minute, and a
+connection that sends more than 40 messages in 10 seconds is dropped.
+
 ## Test
 
 ```sh

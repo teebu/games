@@ -112,6 +112,8 @@ function loadGame(options) {
     TicTacToeScore: {
       createScoreTracker: function () {
         return {
+          startMatch: function () {},
+          endMatch: function () {},
           record: function (kind) {
             scoreEvents.push(kind);
           }

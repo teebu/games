@@ -167,3 +167,21 @@ test("reset clears the score, persists zero, and announces the reset", function 
   environment.elements["score-reset"].listeners.click();
   assert.deepEqual(JSON.parse(storage.value()), { x: 0, o: 0, draws: 0 });
 });
+
+test("a match with a friend starts at zero and leaves the offline score alone", function () {
+  var storage = createStorage(JSON.stringify({ x: 4, o: 2, draws: 3 }));
+  var environment = createEnvironment(storage);
+  var tracker = scoreModule.createScoreTracker(environment.windowObject);
+
+  tracker.startMatch();
+  assert.deepEqual(tracker.read(), { x: 0, o: 0, draws: 0 });
+  tracker.record("x");
+  assert.equal(environment.elements["score-x"].textContent, "1");
+
+  tracker.startMatch();
+  assert.equal(environment.elements["score-x"].textContent, "0");
+
+  tracker.endMatch();
+  assert.deepEqual(tracker.read(), { x: 4, o: 2, draws: 3 });
+  assert.deepEqual(JSON.parse(storage.value()), { x: 4, o: 2, draws: 3 });
+});

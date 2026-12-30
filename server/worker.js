@@ -10,6 +10,9 @@ const PLACE_GRACE = 5; // lets a browser send its auto-placed fleet
 const SILENT_MS = 30000; // browsers ping every 5 seconds
 const QUIET_MS = 12000; // worth mentioning, not yet gone
 const CHECK_MS = 6000;
+// Far more than play needs (pings are answered before they get here).
+const MESSAGES = 40;
+const MESSAGE_WINDOW_MS = 10000;
 
 export default {
   async fetch(request, env) {
@@ -29,6 +32,11 @@ export default {
     if (request.headers.get("Upgrade") !== "websocket" || origin !== url.host ||
         !GAMES.includes(game) || !CODE.test(code || "")) {
       return new Response("Not found", { status: 404 });
+    }
+    // New connections per address; see wrangler.jsonc for the numbers.
+    const address = request.headers.get("CF-Connecting-IP") || "local";
+    if (!(await env.CONNECTIONS.limit({ key: address })).success) {
+      return new Response("Too many games. Wait a minute.", { status: 429 });
     }
     return env.ROOMS.get(env.ROOMS.idFromName(`${game}:${code}`)).fetch(request);
   }
@@ -157,7 +165,27 @@ export class Room extends DurableObject {
     }
   }
 
+  // Counts on the socket itself, so the tally survives hibernation.
+  flooding(socket) {
+    const state = socket.deserializeAttachment() || {};
+    const now = Date.now();
+    if (!state.from || now - state.from > MESSAGE_WINDOW_MS) {
+      state.from = now;
+      state.count = 0;
+    }
+    state.count += 1;
+    socket.serializeAttachment(state);
+    return state.count > MESSAGES;
+  }
+
   async webSocketMessage(socket, text) {
+    if (this.flooding(socket)) {
+      const role = this.ctx.getTags(socket)[0];
+      const reasons = { host: "Your friend was disconnected.", guest: "Your friend was disconnected." };
+      reasons[role] = "Too many messages.";
+      await this.end(reasons);
+      return;
+    }
     if (typeof text !== "string" || text.length > 2000) {
       socket.close(1009);
       return;

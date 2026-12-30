@@ -629,6 +629,8 @@
     mount: document.querySelector(".waters"),
     onConnect: function (host) {
       isHost = host;
+      score = { you: 0, computer: 0 }; // a new friend starts level
+      saveScore();
       newGame();
     },
     onData: receive,

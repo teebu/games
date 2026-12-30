@@ -54,6 +54,7 @@
     var storage = null;
     var canPersist = true;
     var memory = { x: 0, o: 0, draws: 0 };
+    var saved = null; // the offline score, set aside during a match with a friend
 
     try {
       storage = win.localStorage || null;
@@ -85,6 +86,9 @@
     }
 
     function persist() {
+      if (saved) {
+        return;
+      }
       if (!canPersist || !storage || typeof storage.setItem !== "function") {
         canPersist = false;
         return;
@@ -114,7 +118,7 @@
     }
 
     function read() {
-      if (!canPersist) {
+      if (saved || !canPersist) {
         return copyScore(memory);
       }
 
@@ -151,6 +155,21 @@
       return copyScore(memory);
     }
 
+    // Each friend starts at zero; the offline score is left as it was.
+    function startMatch() {
+      saved = saved || copyScore(memory);
+      memory = { x: 0, o: 0, draws: 0 };
+      render();
+    }
+
+    function endMatch() {
+      if (saved) {
+        memory = saved;
+        saved = null;
+        render();
+      }
+    }
+
     if (resetButton && typeof resetButton.addEventListener === "function") {
       resetButton.addEventListener("click", function () {
         read();
@@ -168,6 +187,8 @@
       read: read,
       record: record,
       reset: reset,
+      startMatch: startMatch,
+      endMatch: endMatch,
       render: render
     };
   }
