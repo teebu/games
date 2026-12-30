@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <title>Memory Match</title>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="../options.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="home" href="../index.html">Home</a>
+
+  <div class="options">
+    <button type="button" id="options-toggle" class="options-toggle" aria-expanded="false" aria-controls="options-panel">
+      Options
+      <span class="chevron" aria-hidden="true"></span>
+    </button>
+
+    <div id="options-panel" class="options-panel" tabindex="-1" hidden>
+      <fieldset class="setting">
+        <legend>Mode</legend>
+        <div class="segmented four">
+          <label class="segment">
+            <input type="radio" name="players" value="1" checked>
+            <span>Solo</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="players" value="2">
+            <span>2 Players</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="players" value="computer">
+            <span>Computer</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="players" value="online">
+            <span>Online</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset id="difficulty" class="setting" hidden>
+        <legend>Difficulty</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="level" value="easy" checked>
+            <span>Easy</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="level" value="hard">
+            <span>Hard</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Board</legend>
+        <div class="segmented three">
+          <label class="segment">
+            <input type="radio" name="size" value="small">
+            <span>3 × 4</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="size" value="medium" checked>
+            <span>4 × 4</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="size" value="large">
+            <span>5 × 6</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Appearance</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="theme" value="dark">
+            <span>Dark</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="group">
+        <button type="button" id="sound-toggle" class="option-row sound-toggle" role="switch" aria-checked="true">Sound</button>
+      </div>
+
+      <div class="group">
+        <button type="button" id="score-reset" class="option-row score-reset" aria-disabled="true">Reset best scores</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="game">
+    <header class="masthead">
+      <h1>Memory Match</h1>
+    </header>
+
+    <section class="score-wrap" aria-label="Score">
+      <dl class="score">
+        <div id="left-item" class="score-item">
+          <dt id="left-label">Moves</dt>
+          <dd id="left">0</dd>
+        </div>
+        <div class="score-item">
+          <dt>Time</dt>
+          <dd id="time">0:00</dd>
+        </div>
+        <div id="right-item" class="score-item">
+          <dt id="right-label">Best</dt>
+          <dd id="right">–</dd>
+          <dd id="right-note" class="note"></dd>
+        </div>
+      </dl>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite" data-result></p>
+    <p id="announce" class="visually-hidden" aria-live="polite"></p>
+
+    <div id="field" class="field" role="group" aria-label="Cards"></div>
+
+    <div class="actions">
+      <button type="button" id="restart" class="restart secondary">New game</button>
+    </div>
+  </main>
+
+  <script src="../sound.js"></script>
+  <script src="../menu.js"></script>
+  <script src="logic.js"></script>
+  <script src="../friend.js"></script>
+  <script src="game.js"></script>
+  <template id="rules">
+    <p>Find all the matching pairs.</p>
+    <h3>Play</h3>
+    <ul>
+      <li>Flip two cards. If they match, they stay face up.</li>
+      <li>In a game for two, or against the computer, a match gives you another turn.</li>
+      <li>Most pairs wins. Playing alone, aim for the fewest moves and the best time.</li>
+    </ul>
+    <h3>Online</h3>
+    <ul>
+      <li>Invite a friend with the link or code. Whoever invites picks the board size.</li>
+      <li>You have 30 seconds for each pair. Running out passes the turn; three times in a row loses.</li>
+    </ul>
+  </template>
+  <script src="../help.js"></script>
+</body>
+</html>

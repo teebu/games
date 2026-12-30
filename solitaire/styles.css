@@ -1,0 +1,437 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--page);
+  --card-face: #ffffff;
+  --card-ink: #1d1d1f;
+  --card-red: #d70015;
+  --card-edge: rgb(0 0 0 / 16%);
+}
+
+html[data-theme="dark"] {
+  --card-face: #2c2c2e;
+  --card-ink: #f5f5f7;
+  --card-red: #ff6961;
+  --card-edge: rgb(255 255 255 / 22%);
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  padding:
+    4.25rem max(0.5rem, env(safe-area-inset-right, 0px))
+    calc(1rem + env(safe-area-inset-bottom, 0px)) max(0.5rem, env(safe-area-inset-left, 0px));
+  background: var(--page);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.game {
+  max-width: 40rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.masthead {
+  margin: 0 0 0.25rem;
+}
+
+.score-wrap {
+  margin: 0;
+}
+
+.score-item {
+  padding: 0.2rem 0 0;
+}
+
+.score dd {
+  margin-top: 0;
+  font-size: 1.5rem;
+}
+
+.status {
+  min-height: 1.75rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.status.finished {
+  font-size: 1.25rem;
+}
+
+/* Cards stack by z-index, which must stay below the Options panel. */
+.stage {
+  position: relative;
+  z-index: 0;
+}
+
+.table {
+  position: relative;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.card,
+.slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--w);
+  height: var(--h);
+  padding: 0;
+  border-radius: calc(var(--w) * 0.13);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+  font-size: calc(var(--w) * 0.42);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The stock's button lies over its cards. */
+.slot.stock {
+  z-index: 100;
+}
+
+.slot.stock.full {
+  background: transparent;
+  box-shadow: none;
+}
+
+.card {
+  border: 0;
+  background: var(--card-face);
+  box-shadow: 0 0 0 1px var(--card-edge), 0 1px 3px rgb(0 0 0 / 14%);
+  color: var(--card-ink);
+  cursor: grab;
+  transition: transform 170ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 150ms ease, filter 100ms ease;
+}
+
+.card.red {
+  color: var(--card-red);
+}
+
+.card * {
+  pointer-events: none;
+}
+
+.card:active:not(.down) {
+  filter: brightness(0.93);
+}
+
+.index {
+  position: absolute;
+  top: calc(var(--w) * 0.04);
+  left: calc(var(--w) * 0.08);
+  right: calc(var(--w) * 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: calc(var(--w) * 0.34);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.index svg {
+  width: calc(var(--w) * 0.3);
+  height: calc(var(--w) * 0.3);
+}
+
+.pip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--w) * 0.12);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  font-size: calc(var(--w) * 0.5);
+  font-weight: 700;
+}
+
+.pip svg {
+  width: calc(var(--w) * 0.56);
+  height: calc(var(--w) * 0.56);
+}
+
+.court .pip svg {
+  width: calc(var(--w) * 0.3);
+  height: calc(var(--w) * 0.3);
+}
+
+/* The back: a fine woven lattice inside a white border. */
+.card.down {
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 18%) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 18%) 0 1px, transparent 1px 7px),
+    linear-gradient(160deg, #6e6ce0, #3634a3);
+  box-shadow: inset 0 0 0 2px var(--card-face), 0 0 0 1px var(--card-edge);
+  cursor: default;
+}
+
+.card.down * {
+  visibility: hidden;
+}
+
+/* Cards squarely under another would otherwise pile their shadows into a dark rim. */
+.card.buried {
+  box-shadow: none;
+}
+
+.card.down.buried {
+  box-shadow: inset 0 0 0 2px var(--card-face);
+}
+
+/* Two deep it cannot be seen at all, and its edge would only add to the rim. */
+.card.sunk {
+  visibility: hidden;
+}
+
+.card.dragging {
+  cursor: grabbing;
+  box-shadow: 0 0 0 1px var(--card-edge), 0 12px 24px rgb(0 0 0 / 24%);
+  transition: none;
+}
+
+.card.selected {
+  box-shadow: 0 0 0 3px var(--link), 0 6px 14px rgb(0 0 0 / 18%);
+}
+
+.card.hinted,
+.slot.hinted {
+  box-shadow: 0 0 0 3px var(--switch-on), 0 6px 14px rgb(0 0 0 / 18%);
+}
+
+.slot.stock.full.hinted {
+  box-shadow: 0 0 0 3px var(--switch-on);
+}
+
+.status.stuck {
+  color: var(--destructive);
+}
+
+.restart.secondary.asking,
+.restart.asking {
+  background: var(--destructive);
+  color: var(--page);
+}
+
+.card.instant {
+  transition: none;
+}
+
+.card:focus {
+  outline: none;
+}
+
+.card:focus-visible,
+.slot:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 1px;
+}
+
+.result {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  z-index: 400;
+  width: min(100%, 18rem);
+  padding: 1.25rem;
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  background: var(--page);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 16%);
+  transform: translate(-50%, 0);
+  animation: result-in 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.result[hidden] {
+  display: none;
+}
+
+.result h2 {
+  margin: 0;
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.result p {
+  margin: 0.5rem 0 1rem;
+  color: var(--muted);
+}
+
+@keyframes result-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.92);
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.actions .restart {
+  padding: 0 1.25rem;
+  white-space: nowrap;
+}
+
+.actions [hidden] {
+  display: none;
+}
+
+.restart[aria-disabled="true"] {
+  cursor: default;
+}
+
+.stats {
+  margin-bottom: 0;
+  padding: 0.25rem 0.875rem;
+  font-size: 0.9375rem;
+}
+
+.stats div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+}
+
+.stats dd {
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* On a phone the buttons stay at the bottom, as in the other games. */
+@media (max-width: 43rem) and (min-height: 521px) {
+  .game {
+    padding-bottom: 4rem;
+  }
+
+  .actions {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 3;
+    margin: 0;
+    padding: 0.625rem 0 calc(0.625rem + env(safe-area-inset-bottom, 0px));
+    background: var(--page);
+  }
+}
+
+/* A phone on its side: the title goes up between Home and Options and the
+   buttons stand to one side, leaving the height for the cards. */
+@media (orientation: landscape) and (max-height: 520px) {
+  body {
+    padding: calc(3.75rem + env(safe-area-inset-top, 0px))
+      calc(7.5rem + env(safe-area-inset-right, 0px)) 0.5rem
+      calc(7.5rem + env(safe-area-inset-left, 0px));
+  }
+
+  .masthead {
+    position: absolute;
+    top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    right: 0;
+    left: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    line-height: 44px;
+  }
+
+  .score-item {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.3rem;
+    padding: 0;
+  }
+
+  .score dd {
+    font-size: 1.0625rem;
+  }
+
+  .status {
+    min-height: 1.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .actions {
+    position: fixed;
+    right: calc(0.75rem + env(safe-area-inset-right, 0px));
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    z-index: 3;
+    width: 6.5rem;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  .actions .restart {
+    align-self: stretch;
+    padding: 0 0.5rem;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .result {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .result {
+    background: var(--panel-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .card,
+  .slot {
+    border: 1px solid ButtonText;
+  }
+
+  .card.selected {
+    border: 3px solid Highlight;
+  }
+}
+
+/* The cards blur behind the winner's card, as behind other pop-ups. */
+.stage:has(#result:not([hidden])) .table {
+  filter: blur(8px);
+}

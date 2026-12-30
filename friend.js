@@ -27,7 +27,7 @@
   }
 
   // options: game, mount (the panel goes before it), onConnect(isHost),
-  // onData(message), onLeave().
+  // onData(message), onLeave(), and accept() for anything to send with Ready.
   window.Friend = function (options) {
     var socket = null;
     var linked = false;
@@ -173,7 +173,7 @@
       ready.disabled = true;
       ready.textContent = "Waiting for your friend…";
       setPerson(mine, "Ready", true);
-      socket.send(JSON.stringify({ type: "accept" }));
+      socket.send(JSON.stringify(Object.assign({ type: "accept" }, options.accept && options.accept())));
     });
 
     function show(heading, hosting) {

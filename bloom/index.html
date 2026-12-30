@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <title>Bloom</title>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="../options.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="home" href="../index.html">Home</a>
+
+  <div class="options">
+    <button type="button" id="options-toggle" class="options-toggle" aria-expanded="false" aria-controls="options-panel">
+      Options
+      <span class="chevron" aria-hidden="true"></span>
+    </button>
+
+    <div id="options-panel" class="options-panel" tabindex="-1" hidden>
+      <fieldset class="setting">
+        <legend>Garden size</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="size" value="4" checked>
+            <span>4 × 4</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="size" value="5">
+            <span>5 × 5</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Appearance</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="theme" value="dark">
+            <span>Dark</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="group">
+        <button type="button" id="sound-toggle" class="option-row sound-toggle" role="switch" aria-checked="true">Sound</button>
+      </div>
+
+      <div class="group">
+        <button type="button" id="score-reset" class="option-row score-reset" aria-disabled="true">Reset best scores</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="game">
+    <header class="masthead">
+      <h1>Bloom</h1>
+    </header>
+
+    <section class="score-wrap" aria-label="Score">
+      <dl class="score">
+        <div class="score-item">
+          <dt>Score</dt>
+          <dd id="score">0</dd>
+        </div>
+        <div class="score-item">
+          <dt>Best</dt>
+          <dd id="best">–</dd>
+        </div>
+      </dl>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="announcer" class="visually-hidden" aria-live="polite"></p>
+
+    <div class="plot-wrap">
+      <div id="board" class="board" tabindex="0" role="group" aria-label="Garden" aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown">
+        <div id="soil" class="soil" aria-hidden="true"></div>
+        <div id="tiles" class="tiles" aria-hidden="true"></div>
+      </div>
+      <div id="overlay" class="overlay" role="dialog" aria-labelledby="overlay-title" aria-describedby="overlay-note" hidden>
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-note"></p>
+        <button type="button" id="overlay-primary" class="restart"></button>
+        <button type="button" id="overlay-secondary" class="restart secondary"></button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="undo" class="restart secondary" aria-disabled="true">Undo</button>
+      <button type="button" id="restart" class="restart secondary">New game</button>
+    </div>
+  </main>
+
+  <script src="../sound.js"></script>
+  <script src="../menu.js"></script>
+  <script src="logic.js"></script>
+  <script src="game.js"></script>
+  <template id="rules">
+    <p>Merge matching tiles to grow them, and reach 2048.</p>
+    <h3>Play</h3>
+    <ul>
+      <li>Swipe, or use the arrow keys, to slide every tile.</li>
+      <li>Two tiles with the same number merge into one worth double, and add to your score.</li>
+      <li>A new tile appears after each move.</li>
+      <li><b>Undo</b> takes back one move.</li>
+    </ul>
+    <h3>End</h3>
+    <ul>
+      <li>You can keep going after 2048. The game ends when no tile can move.</li>
+    </ul>
+  </template>
+  <script src="../help.js"></script>
+</body>
+</html>

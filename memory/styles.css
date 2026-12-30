@@ -1,0 +1,337 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--page);
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  padding: 4.5rem 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  background: var(--page);
+  color: var(--ink);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.game {
+  max-width: 36rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.masthead {
+  margin: 0 0 0.75rem;
+}
+
+.score-wrap {
+  margin-bottom: 0.25rem;
+}
+
+/* Three equal columns, wide enough for the longest name and its dot. */
+.score {
+  width: min(100%, 21rem);
+  gap: 0.25rem;
+}
+
+.score-item {
+  padding: 0.5rem 0.25rem;
+}
+
+.score dt {
+  white-space: nowrap;
+}
+
+.score dd {
+  font-size: 2rem;
+}
+
+.score .note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+.score .note:empty {
+  display: none;
+}
+
+/* Whose turn it is, shown as in Checkers. */
+.score-item.turn {
+  background: var(--tile);
+}
+
+.score-item.turn dt {
+  color: var(--ink);
+}
+
+.status {
+  margin-bottom: 0.5rem;
+}
+
+/* As large as fits the width and what height is left, but never under 44px. */
+.field {
+  --columns: 4;
+  --rows: 4;
+  --gap: 8px;
+  --reserve: 23rem; /* everything on the page that is not the board */
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: var(--gap);
+  width: min(100%, var(--columns) * 6.5rem,
+    max(var(--columns) * 44px + (var(--columns) - 1) * var(--gap),
+      (100vh - var(--reserve)) * var(--columns) / var(--rows)));
+  margin: 0 auto;
+}
+
+@supports (height: 100svh) {
+  .field {
+    width: min(100%, var(--columns) * 6.5rem,
+      max(var(--columns) * 44px + (var(--columns) - 1) * var(--gap),
+        (100svh - var(--reserve)) * var(--columns) / var(--rows)));
+  }
+}
+
+.card {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 22%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  perspective: 600px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease;
+}
+
+.card:active:not([aria-disabled="true"]) {
+  transform: scale(0.94);
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.card[aria-disabled="true"] {
+  cursor: default;
+}
+
+.flipper {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  transform-style: preserve-3d;
+  transition: transform 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.flipper,
+.side {
+  border-radius: 22%;
+}
+
+.side {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* Plain and quiet: a repeated pattern across the whole board is tiring. */
+.back {
+  background: #c5ccd8;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+:root[data-theme="dark"] .back {
+  background: #2f3745;
+}
+
+.face {
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transform: rotateY(180deg);
+}
+
+.face {
+  container-type: size;
+}
+
+.picture {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 56cqw;
+  line-height: 1;
+}
+
+.card.up .flipper {
+  transform: rotateY(180deg);
+}
+
+/* Taken pairs settle back into the page. */
+.card.matched .face {
+  background: transparent;
+}
+
+.card.matched .picture {
+  opacity: 0.55;
+}
+
+/* A pair is filled with its winner's colour, matching the dot by their score.
+   Blue and orange stay apart for colour-blind players. */
+.card[data-owner="1"] .face {
+  background: rgb(0 122 255 / 18%);
+  box-shadow: none;
+}
+
+.card[data-owner="2"] .face {
+  background: rgb(255 149 0 / 24%);
+  box-shadow: none;
+}
+
+.card[data-owner] .picture {
+  opacity: 0.9;
+}
+
+.game.versus #left-label::before,
+.game.versus #right-label::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: #007aff;
+  vertical-align: 0.05em;
+}
+
+.game.versus #right-label::before {
+  background: #ff9500;
+}
+
+/* Four choices of who plays, two to a row so that none is cramped. */
+.segmented.four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.segmented.four::before {
+  bottom: auto;
+  height: calc(50% - 2px);
+}
+
+.segmented.four:has(.segment:nth-child(2) input:checked)::before {
+  transform: translateX(100%);
+}
+
+.segmented.four:has(.segment:nth-child(3) input:checked)::before {
+  transform: translateY(100%);
+}
+
+.segmented.four:has(.segment:last-child input:checked)::before {
+  transform: translate(100%, 100%);
+}
+
+.actions .restart[hidden] {
+  display: none;
+}
+
+/* "Computer" has to fit a third of the panel on the narrowest phones. */
+.segmented.three .segment span {
+  padding: 0 0.125rem;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+/* On a phone the button stays at the bottom, as in the other games. */
+@media (max-width: 43rem) and (min-height: 521px) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .field {
+    --reserve: 22.5rem;
+  }
+
+  .game {
+    padding-bottom: 4.5rem;
+  }
+
+  .actions {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 3;
+    margin: 0;
+    padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    background: var(--page);
+  }
+}
+
+/* The online turn clock has the bottom edge on a phone; sit above it. */
+@media (max-width: 43rem) and (min-height: 521px) {
+  body:has(.friend-clock:not([hidden])) .actions {
+    bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    background: none;
+  }
+
+  body:has(.friend-clock:not([hidden])) .field {
+    --reserve: 27rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .flipper {
+    transition: none;
+  }
+
+  .card:active:not([aria-disabled="true"]) {
+    transform: none;
+  }
+
+  /* No turning: one side is simply swapped for the other. */
+  .flipper,
+  .card.up .flipper,
+  .face {
+    transform: none;
+    transform-style: flat;
+  }
+
+  .card:not(.up) .face,
+  .card.up .back {
+    visibility: hidden;
+  }
+}
+
+@media (forced-colors: active) {
+  .side {
+    border: 1px solid ButtonText;
+  }
+
+  .score-item.turn {
+    outline: 2px solid Highlight;
+  }
+}

@@ -72,6 +72,9 @@ input {
 .plot[data-count="3"] { color: var(--destructive); }
 .plot[data-count="4"] { color: #8944ab; }
 
+:root[data-theme="dark"] .plot[data-count="2"] { color: #30d158; }
+:root[data-theme="dark"] .plot[data-count="4"] { color: #bf5af2; }
+
 /* A flag: a pole with a pennant. */
 .plot[data-state="flag"]::before {
   content: "";
@@ -133,15 +136,6 @@ input {
   margin-top: 1.5rem;
 }
 
-.restart.secondary {
-  background: var(--tile);
-  color: var(--link);
-}
-
-.restart.secondary:hover {
-  background: var(--tile-hover);
-}
-
 .restart.secondary[aria-pressed="true"] {
   background: var(--accent);
   color: var(--on-accent);
@@ -149,6 +143,24 @@ input {
 
 /* On a phone the buttons stay at the bottom, as in the other games. */
 @media (max-width: 43rem) and (min-height: 521px) {
+  body {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .masthead {
+    margin-bottom: 0.75rem;
+  }
+
+  .status {
+    margin-bottom: 0.5rem;
+  }
+
+  /* The small board fits above the buttons, shrinking no further than a finger allows. */
+  .field[data-level="easy"] {
+    width: min(100%, var(--columns) * 2.75rem,
+      max(var(--columns) * 30px, 100vh - 20.5rem));
+  }
+
   .game {
     padding-bottom: 4.5rem;
   }
@@ -160,7 +172,7 @@ input {
     left: 0;
     z-index: 3;
     margin: 0;
-    padding: 0.75rem 0;
+    padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom, 0px));
     background: var(--page);
   }
 }

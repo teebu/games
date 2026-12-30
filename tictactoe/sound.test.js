@@ -106,11 +106,11 @@ assert.equal(winEngine.play("win"), true, "win cue plays");
 var winContext = winHost.contexts[0];
 assert.deepEqual(
   oscillatorFrequencies(winContext),
-  [523.25, 659.25, 783.99],
+  [523.25, 659.25, 783.99, 1046.5, 2093],
   "win cue is a distinct ascending sequence"
 );
 assert.ok(
-  winContext.oscillators.every(function (oscillator) {
+  winContext.oscillators.slice(0, 4).every(function (oscillator) {
     return oscillator.type === "triangle";
   }),
   "win cue uses its own timbre"
@@ -133,8 +133,12 @@ sequenceEngine.play("win");
 var sequenceContext = sequenceHost.contexts[0];
 assert.ok(
   sequenceContext.oscillators[1].startTime > sequenceContext.oscillators[0].startTime,
-  "queued cues do not stack on top of one another"
+  "a fanfare lets the move that caused it be heard first"
 );
+sequenceEngine.play("move");
+sequenceEngine.play("move");
+var latest = sequenceContext.oscillators.slice(-2);
+assert.equal(latest[0].startTime, latest[1].startTime, "quick moves are never held back");
 
 var muteHost = createHost();
 var muteEngine = createSoundEngine(muteHost.host);

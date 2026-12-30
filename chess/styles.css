@@ -1,0 +1,480 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--page);
+}
+
+:root {
+  --square-light: #eef0f4;
+  --square-dark: #97a6ba;
+}
+
+:root[data-theme="dark"] {
+  --square-light: #aab4c3;
+  --square-dark: #5d6b80;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  padding: calc(4.25rem + env(safe-area-inset-top, 0px)) 0.5rem
+    calc(1rem + env(safe-area-inset-bottom, 0px));
+  background: var(--page);
+  color: var(--ink);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.game {
+  max-width: 36rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.masthead {
+  margin: 0 0 0.5rem;
+}
+
+.status {
+  margin-bottom: 0.5rem;
+}
+
+.status.finished {
+  font-size: 1.3125rem;
+}
+
+.table {
+  width: min(100%, 32rem, max(16rem, 100svh - 21rem));
+  margin: 0 auto;
+}
+
+.board-wrap {
+  position: relative;
+}
+
+/* Captured pieces. Always the same height, so the board never moves. */
+.taken {
+  display: flex;
+  align-items: center;
+  height: 1.5rem;
+  padding: 0 0.25rem;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.taken .piece {
+  flex: 0 1 1.25rem;
+  min-width: 0.625rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  stroke-width: 2;
+  overflow: visible;
+}
+
+.taken span {
+  margin-left: 0.375rem;
+}
+
+/* Black pieces need an edge to show on a black page. */
+:root[data-theme="dark"] .taken .piece.black {
+  stroke: #8e8e93;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--hairline), 0 10px 30px rgb(0 0 0 / 10%);
+  /* Dragging a piece must not scroll the page. */
+  touch-action: none;
+}
+
+.square {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: var(--square-light);
+  color: #1d1d1f;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.square.dark {
+  background: var(--square-dark);
+}
+
+.square.own {
+  cursor: grab;
+}
+
+.square.target {
+  cursor: pointer;
+}
+
+.square:focus-visible {
+  z-index: 2;
+  outline: 3px solid var(--link);
+  outline-offset: -3px;
+}
+
+.square.last {
+  background-image: linear-gradient(rgb(255 204 0 / 38%), rgb(255 204 0 / 38%));
+}
+
+.square.selected {
+  background-image: linear-gradient(rgb(0 122 255 / 45%), rgb(0 122 255 / 45%));
+}
+
+.square.check {
+  background-image: radial-gradient(circle, rgb(255 59 48 / 95%) 25%, rgb(255 59 48 / 0%) 72%);
+}
+
+/* A dot on an empty square, a ring around a piece that can be taken. */
+.square.target::after {
+  content: "";
+  position: absolute;
+  inset: 36%;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 28%);
+  pointer-events: none;
+}
+
+.square.target.taken::after {
+  inset: 4%;
+  border: 3px solid rgb(0 0 0 / 30%);
+  background: none;
+}
+
+.file,
+.rank {
+  position: absolute;
+  z-index: 2;
+  color: #1d1d1f;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.file {
+  right: 2px;
+  bottom: 1px;
+}
+
+/* Clear of the board's rounded corner. */
+.square:last-child .file {
+  right: 5px;
+  bottom: 3px;
+}
+
+.rank {
+  top: 3px;
+  left: 3px;
+}
+
+.square:first-child .rank {
+  top: 4px;
+  left: 5px;
+}
+
+.piece {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  pointer-events: none;
+  fill: #ffffff;
+  stroke: #1d1d1f;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  /* Inherited by the shapes inside the symbol. */
+  --detail: #1d1d1f;
+}
+
+.piece.black {
+  fill: #2c2c2e;
+  stroke: #000000;
+  --detail: #d1d1d6;
+}
+
+.sprite .detail {
+  fill: var(--detail);
+  stroke: none;
+}
+
+.sprite .line {
+  fill: none;
+  stroke: var(--detail);
+  stroke-width: 2;
+}
+
+.piece.slide {
+  animation: slide 180ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes slide {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+.square.lifted .piece {
+  opacity: 0.3;
+}
+
+.ghost {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  transform: translate(-50%, -65%) scale(1.25);
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 30%));
+}
+
+.ghost.piece {
+  position: fixed;
+}
+
+.promotion {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+}
+
+.promotion[hidden] {
+  display: none;
+}
+
+.promotion-card {
+  width: min(100%, 18rem);
+  padding: 1rem 0.75rem 0.5rem;
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  background: var(--panel-solid);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 20%);
+  animation: rise 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.promotion h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.promotion-choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.promotion-choices button {
+  aspect-ratio: 1;
+  padding: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--square-dark);
+  cursor: pointer;
+  transition: transform 100ms ease;
+}
+
+.promotion-choices button:active {
+  transform: scale(0.93);
+}
+
+.promotion-cancel {
+  min-height: 44px;
+  margin-top: 0.25rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--link);
+  cursor: pointer;
+}
+
+.promotion button:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.record {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+/* Quiet while a game is running, as in the other games. */
+
+.actions .undo:disabled {
+  opacity: 0.4;
+  cursor: default;
+  transform: none;
+}
+
+.actions .undo[hidden] {
+  display: none;
+}
+
+/* Keep the space, so nothing moves when the button is withheld. */
+.actions .restart[hidden] {
+  display: inline-block;
+  visibility: hidden;
+}
+
+/* On a phone the button stays at the bottom, as in the other games. */
+@media (max-width: 43rem) and (min-height: 521px) {
+  .game {
+    padding-bottom: 4rem;
+  }
+
+  .actions {
+    position: fixed;
+    right: 0;
+    bottom: env(safe-area-inset-bottom, 0px);
+    left: 0;
+    z-index: 3;
+    margin: 0;
+    padding: 0.75rem 0;
+  }
+}
+
+/* shared.css already keeps room for the online clock under the page. */
+@media (max-width: 34rem) and (min-height: 521px) {
+  .game {
+    padding-bottom: 1.5rem;
+  }
+}
+
+/* The online clock floats at the bottom of a phone; sit above it. */
+@media (max-width: 34rem) and (min-height: 521px) {
+  body:has(.friend-clock:not([hidden])) .actions {
+    bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Short screens: tighten the top so the board and buttons all fit. */
+@media (max-height: 700px) and (min-height: 521px) {
+  h1 {
+    font-size: 2.25rem;
+  }
+
+  .masthead,
+  .status {
+    margin-bottom: 0;
+  }
+
+  .record {
+    margin-top: 0.25rem;
+  }
+}
+
+/* A phone on its side: board on the left, everything else beside it. */
+@media (max-height: 520px) and (min-width: 560px) {
+  body {
+    padding: 0.5rem 0.5rem 0.5rem 6.5rem;
+  }
+
+  .game {
+    max-width: 56rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto);
+    align-content: center;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .masthead,
+  .status,
+  .record,
+  .actions {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  .masthead {
+    padding-top: 3rem;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  .table {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    justify-self: end;
+    width: min(100%, calc(100svh - 4rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece.slide,
+  .promotion-card {
+    animation: none;
+  }
+
+  .promotion-choices button:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .square.dark {
+    border: 1px solid GrayText;
+  }
+
+  .square.selected,
+  .square.check {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  .square.target::after {
+    forced-color-adjust: none;
+  }
+}

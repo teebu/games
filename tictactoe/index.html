@@ -7,6 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
   <link rel="apple-touch-icon" href="../icons/icon-180.png">
   <title>Tic-Tac-Toe</title>
   <link rel="stylesheet" href="../shared.css">
@@ -107,7 +108,7 @@
       </dl>
     </section>
 
-    <p id="status" class="status" role="status" aria-live="polite">X's turn</p>
+    <p id="status" class="status" role="status" aria-live="polite" data-result>X's turn</p>
 
     <div class="board-wrap">
       <div id="board" class="board" data-turn="X" role="group" aria-label="Tic-Tac-Toe board">
@@ -134,7 +135,7 @@
       </svg>
     </div>
 
-    <button type="button" id="restart" class="restart">New game</button>
+    <button type="button" id="restart" class="restart secondary">New game</button>
   </main>
 
   <script src="computer.js"></script>
@@ -143,5 +144,15 @@
   <script src="score.js"></script>
   <script src="../friend.js"></script>
   <script src="game.js"></script>
+  <template id="rules">
+    <p>Get three of your marks in a row: across, down or diagonally.</p>
+    <h3>Play</h3>
+    <ul>
+      <li>X goes first. Take turns marking an empty square.</li>
+      <li>A full board with no line is a draw.</li>
+      <li>Online: invite a friend with the link or code. You have 30 seconds a turn; missing three turns in a row loses.</li>
+    </ul>
+  </template>
+  <script src="../help.js"></script>
 </body>
 </html>

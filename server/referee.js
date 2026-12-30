@@ -1,5 +1,11 @@
 /* The rules as the server enforces them. Players only ever send requests. */
 var logic = require("../battleship/logic.js");
+var memory = require("../memory/logic.js");
+// Games whose own rules file referees them: newGame, play and result.
+var BOARD_GAMES = {
+  checkers: require("../checkers/logic.js"),
+  chess: require("../chess/logic.js")
+};
 
 var LINES = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6],
@@ -13,6 +19,13 @@ function newRoom(game) {
     accepted: { host: false, guest: false } };
   if (game === "tictactoe") {
     room.board = ["", "", "", "", "", "", "", "", ""];
+  } else if (game === "memory") {
+    // The deck is dealt when both are ready, and stays here.
+    room.size = "medium";
+    room.state = null;
+  } else if (BOARD_GAMES[game]) {
+    room.state = BOARD_GAMES[game].newGame();
+    room.turn = ROLES[room.state.turn];
   } else {
     room.ships = {};
     room.shots = {};
@@ -48,8 +61,14 @@ function expire(room) {
   var other = late === ROLES[0] ? ROLES[1] : ROLES[0];
   room.moves += 1;
   room.missed[late] += 1;
-  if (room.missed[late] < MAX_MISSED) {
+  // A board game cannot skip a turn, so running out of time loses at once.
+  if (!BOARD_GAMES[room.game] && room.missed[late] < MAX_MISSED) {
     room.turn = other;
+    if (room.game === "memory") {
+      // A lone card turns back with the turn.
+      room.state.open = [];
+      room.state.turn = ROLES.indexOf(other) + 1;
+    }
     return ROLES.map(function (role) {
       return { to: role, message: { type: "skip", yours: role === other } };
     });
@@ -119,8 +138,20 @@ function handle(room, role, message) {
   if (!begun(room)) {
     if (message.type === "accept" && !room.accepted[role]) {
       room.accepted[role] = true;
+      // The host chooses how big a board.
+      if (room.game === "memory" && role === "host" &&
+          Object.prototype.hasOwnProperty.call(memory.SIZES, message.size)) {
+        room.size = message.size;
+      }
       if (begun(room)) {
         ROLES.forEach(function (to) { send(to, { type: "begin" }); });
+        if (room.game === "memory") {
+          room.state = memory.newGame(room.size, 2);
+          var shape = memory.SIZES[room.size];
+          ROLES.forEach(function (to) {
+            send(to, { type: "deal", columns: shape.columns, rows: shape.rows });
+          });
+        }
       } else {
         send(other, { type: "accepted" });
       }
@@ -141,6 +172,48 @@ function handle(room, role, message) {
       });
       // Both boards update from here, so a late move cannot split them.
       ROLES.forEach(function (to) { send(to, { type: "move", index: index }); });
+    } else if (message.type === "restart" && room.over) {
+      Object.assign(room, newRoom(room.game));
+      send(other, { type: "restart" });
+    }
+    return out;
+  }
+
+  if (room.game === "memory") {
+    if (message.type === "flip" && !room.over && room.turn === role && Number.isInteger(index)) {
+      var outcome = memory.flip(room.state, index);
+      if (outcome) {
+        room.missed[role] = 0;
+        // A face is only ever told once it has been turned up.
+        var symbol = room.state.cards[index];
+        if (outcome !== "first") {
+          room.moves += 1;
+        }
+        if (outcome === "miss") {
+          memory.settle(room.state);
+          room.turn = other;
+        }
+        room.over = memory.done(room.state);
+        ROLES.forEach(function (to) { send(to, { type: "flip", index: index, symbol: symbol }); });
+      }
+    } else if (message.type === "restart" && room.over) {
+      Object.assign(room, newRoom(room.game));
+      send(other, { type: "restart" });
+    }
+    return out;
+  }
+
+  var rules = BOARD_GAMES[room.game];
+  if (rules) {
+    if (message.type === "move" && !room.over && room.turn === role) {
+      var next = rules.play(room.state, message.move);
+      if (next) {
+        room.state = next;
+        room.turn = ROLES[next.turn];
+        room.moves += 1;
+        room.over = Boolean(rules.result(next));
+        ROLES.forEach(function (to) { send(to, { type: "move", move: message.move }); });
+      }
     } else if (message.type === "restart" && room.over) {
       Object.assign(room, newRoom(room.game));
       send(other, { type: "restart" });

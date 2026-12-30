@@ -2,7 +2,7 @@
   "name": "games",
   "version": "1.0.0",
   "scripts": {
-    "test": "node --test tictactoe/*.test.js battleship/*.test.js server/*.test.js minefield/*.test.js scripts.test.js",
+    "test": "node --test tictactoe/*.test.js battleship/*.test.js server/*.test.js minefield/*.test.js checkers/*.test.js chess/*.test.js sudoku/*.test.js solitaire/*.test.js snake/*.test.js landslide/*.test.js lantern/*.test.js memory/*.test.js bloom/*.test.js scripts.test.js",
     "dev": "wrangler dev --ip 127.0.0.1 --port 8787",
     "deploy": "wrangler deploy"
   },

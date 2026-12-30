@@ -7,6 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
   <link rel="apple-touch-icon" href="../icons/icon-180.png">
   <title>Battleship</title>
   <link rel="stylesheet" href="../shared.css">
@@ -94,7 +95,7 @@
       </dl>
     </section>
 
-    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="status" class="status" role="status" aria-live="polite" data-result></p>
 
     <div class="waters">
       <section class="enemy">
@@ -114,7 +115,7 @@
     <div class="actions">
       <button type="button" id="shuffle" class="restart secondary">Place randomly</button>
       <button type="button" id="start" class="restart">Start</button>
-      <button type="button" id="restart" class="restart">New game</button>
+      <button type="button" id="restart" class="restart secondary">New game</button>
     </div>
   </main>
 
@@ -123,5 +124,20 @@
   <script src="logic.js"></script>
   <script src="../friend.js"></script>
   <script src="game.js"></script>
+  <template id="rules">
+    <p>Sink your opponent's five ships before they sink yours.</p>
+    <h3>Setup</h3>
+    <ul>
+      <li>Drag each ship onto your grid, or choose <b>Place randomly</b>.</li>
+      <li>Tap a ship to turn it. Ships cannot overlap.</li>
+    </ul>
+    <h3>Play</h3>
+    <ul>
+      <li>Take turns firing one shot at the enemy grid, hit or miss.</li>
+      <li>A ship sinks when every one of its squares is hit.</li>
+      <li>Online: invite a friend with the link or code. You have 2 minutes to place ships and 30 seconds a shot; missing three shots in a row loses.</li>
+    </ul>
+  </template>
+  <script src="../help.js"></script>
 </body>
 </html>

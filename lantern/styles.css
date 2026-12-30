@@ -1,0 +1,380 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --lit: #248a3d;
+  --on-lit: #ffffff;
+  --flicker: #ffcc00;
+  --on-flicker: #1d1d1f;
+  --dark: #8e8e93;
+  --on-dark: #ffffff;
+  --key: #d1d1d6;
+  --key-off: #6e6e73;
+  --on-key-off: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  --lit: #2a9d48;
+  --flicker: #e6b800;
+  --dark: #48484a;
+  --key: #8e8e93;
+  --key-off: #1c1c1e;
+  --on-key-off: #6e6e73;
+}
+
+/* For anyone who can't tell green from yellow. */
+.game.contrast {
+  --lit: #c2410c;
+  --flicker: #0a84ff;
+  --on-flicker: #ffffff;
+}
+
+html {
+  min-height: 100%;
+  background: var(--page);
+}
+
+body {
+  position: relative;
+  margin: 0;
+  padding: 4rem max(0.5rem, env(safe-area-inset-right, 0px))
+    calc(0.5rem + env(safe-area-inset-bottom, 0px)) max(0.5rem, env(safe-area-inset-left, 0px));
+  background: var(--page);
+  color: var(--ink);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.game {
+  /* A tile is as large as the height left over by everything else allows. */
+  --tile-size: clamp(2.25rem, calc((100vh - 22.25rem) / 6), 3.5rem);
+  max-width: 32rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+@supports (height: 100svh) {
+  .game {
+    --tile-size: clamp(2.25rem, calc((100svh - 22.25rem) / 6), 3.5rem);
+  }
+}
+
+/* Practice has a New game button under the keyboard: make room for it. */
+.game:has(#restart:not([hidden])) {
+  --tile-size: clamp(2.25rem, calc((100vh - 26rem) / 6), 3.5rem);
+}
+
+@supports (height: 100svh) {
+  .game:has(#restart:not([hidden])) {
+    --tile-size: clamp(2.25rem, calc((100svh - 26rem) / 6), 3.5rem);
+  }
+}
+
+.subtitle {
+  margin: 0.125rem 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.875rem;
+  margin: 0.375rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.board {
+  display: grid;
+  gap: 0.375rem;
+  justify-content: center;
+}
+
+.string {
+  display: grid;
+  grid-template-columns: repeat(5, var(--tile-size));
+  gap: 0.5rem;
+}
+
+.lamp {
+  height: var(--tile-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  font-size: calc(var(--tile-size) * 0.5);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lamp.filled {
+  border-color: var(--mark-dim);
+  animation: pop 180ms var(--ease);
+}
+
+.lamp[data-mark="lit"] { border-color: var(--lit); background: var(--lit); color: var(--on-lit); }
+.lamp[data-mark="flicker"] { border-color: var(--flicker); background: var(--flicker); color: var(--on-flicker); }
+.lamp[data-mark="dark"] { border-color: var(--dark); background: var(--dark); color: var(--on-dark); }
+
+.lamp.reveal {
+  animation: light 240ms var(--ease) backwards;
+  animation-delay: calc(var(--place) * 60ms);
+}
+
+.string.shake {
+  animation: shake 360ms var(--ease);
+}
+
+@keyframes pop {
+  from { transform: scale(0.9); }
+}
+
+@keyframes light {
+  from { opacity: 0.2; transform: scale(0.8); }
+}
+
+@keyframes shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.play {
+  position: relative;
+  margin-bottom: 1.25rem;
+}
+
+/* Short notices float over the board, so nothing moves when they appear. */
+.toast {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  z-index: 2;
+  margin: 0;
+  padding: 0.625rem 1.125rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--page);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: opacity 200ms ease;
+}
+
+.toast:empty {
+  opacity: 0;
+  padding: 0;
+}
+
+.result {
+  width: min(22rem, calc(100vw - 1.5rem));
+  text-align: center;
+}
+
+.result-word {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 1rem 0 0;
+}
+
+.result-stats dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.result-stats dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-close {
+  min-height: 44px;
+  margin-top: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  cursor: pointer;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.actions .restart[hidden] {
+  display: none;
+}
+
+.keyboard[hidden] {
+  display: none;
+}
+
+.keyboard {
+  display: grid;
+  gap: 0.4rem;
+  touch-action: manipulation;
+}
+
+.keys {
+  display: flex;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.key {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 2.75rem;
+  height: 3rem;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: var(--key);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--ease), background-color 200ms ease;
+}
+
+.key.wide {
+  flex-grow: 1.6;
+  max-width: 4.25rem;
+  font-size: 0.8125rem;
+  text-transform: none;
+}
+
+/* The home row is nine keys: indent it half a key, as on a real keyboard. */
+.keys:nth-child(2) {
+  padding: 0 4%;
+}
+
+.key:active {
+  transform: scale(0.92);
+}
+
+.key:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 1px;
+}
+
+.key[data-mark="lit"] { background: var(--lit); color: var(--on-lit); }
+.key[data-mark="flicker"] { background: var(--flicker); color: var(--on-flicker); }
+.key[data-mark="dark"] { background: var(--key-off); color: var(--on-key-off); }
+
+.stats-title {
+  margin: 0 0 0.5rem;
+  padding: 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0.625rem 0;
+  text-align: center;
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp.filled,
+  .lamp.reveal,
+  .string.shake {
+    animation: none;
+  }
+
+  .key {
+    transition: none;
+  }
+
+  .key:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .key {
+    border-color: ButtonText;
+  }
+
+  .lamp[data-mark="lit"] {
+    border: 4px double Highlight;
+  }
+
+  .lamp[data-mark="flicker"] {
+    border: 3px dashed Highlight;
+  }
+}
+
+/* The smallest phones: everything a little tighter so the button still shows. */
+@media (max-height: 600px) and (max-width: 43rem) {
+  .game:has(#restart:not([hidden])) {
+    --tile-size: 2rem;
+  }
+
+  .game:has(#restart:not([hidden])) .key {
+    height: 2.75rem;
+  }
+
+  .game:has(#restart:not([hidden])) .play {
+    margin-bottom: 0.75rem;
+  }
+
+  .game:has(#restart:not([hidden])) .actions {
+    margin-top: 0.25rem;
+  }
+}
