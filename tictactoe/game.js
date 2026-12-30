@@ -43,9 +43,9 @@
     : [];
   var levelSetting = document.getElementById("difficulty");
   var modeElement = document.getElementById("mode") || modeInputs[0] || null;
-  var sound = window.TicTacToeSound &&
-    typeof window.TicTacToeSound.createSoundEngine === "function"
-    ? window.TicTacToeSound.createSoundEngine(window)
+  var sound = window.GameSound &&
+    typeof window.GameSound.createSoundEngine === "function"
+    ? window.GameSound.createSoundEngine(window)
     : {
         play: function () {},
         setMuted: function () {}

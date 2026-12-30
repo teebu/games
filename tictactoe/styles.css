@@ -200,41 +200,6 @@ button {
   background: var(--tile-hover);
 }
 
-.sound-toggle::after,
-.sound-toggle::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  border-radius: 999px;
-  pointer-events: none;
-  transform: translateY(-50%);
-  transition: background-color 200ms ease, right 250ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.sound-toggle::after {
-  right: 0.75rem;
-  width: 51px;
-  height: 31px;
-  background: var(--switch-off);
-}
-
-.sound-toggle::before {
-  z-index: 1;
-  right: calc(0.75rem + 22px);
-  width: 27px;
-  height: 27px;
-  background: #ffffff;
-  box-shadow: 0 3px 8px rgb(0 0 0 / 15%), 0 1px 1px rgb(0 0 0 / 16%);
-}
-
-.sound-toggle[aria-checked="true"]::after {
-  background: var(--switch-on);
-}
-
-.sound-toggle[aria-checked="true"]::before {
-  right: calc(0.75rem + 2px);
-}
-
 .options-toggle:focus-visible,
 .option-row:focus-visible,
 .restart:focus-visible {
@@ -392,21 +357,9 @@ button {
     background: CanvasText;
   }
 
-  .sound-toggle::before {
-    background: Canvas;
-  }
-
   .segment input:checked + span {
     outline: 2px solid Highlight;
     outline-offset: -2px;
-  }
-
-  .sound-toggle[aria-checked="true"]::after {
-    background: Highlight;
-  }
-
-  .sound-toggle[aria-checked="false"]::after {
-    background: GrayText;
   }
 }
 

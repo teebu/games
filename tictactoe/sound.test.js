@@ -1,7 +1,7 @@
 "use strict";
 
 var assert = require("node:assert/strict");
-var createSoundEngine = require("./sound").createSoundEngine;
+var createSoundEngine = require("../sound").createSoundEngine;
 
 function createAudioContext() {
   var context = {

@@ -3,9 +3,9 @@ const fs = require("fs");
 const path = require("path");
 
 const FILES = [
-  "index.html", "shared.css", "options.css", "theme.js", "menu.js", "friend.js",
+  "index.html", "shared.css", "options.css", "theme.js", "menu.js", "friend.js", "sound.js",
   "tictactoe/index.html", "tictactoe/styles.css", "tictactoe/thumbnail.svg",
-  "tictactoe/computer.js", "tictactoe/sound.js", "tictactoe/score.js", "tictactoe/game.js",
+  "tictactoe/computer.js", "tictactoe/score.js", "tictactoe/game.js",
   "tictactoe/fonts/InterVariable.woff2", "tictactoe/fonts/LICENSE.txt",
   "battleship/index.html", "battleship/styles.css", "battleship/thumbnail.svg",
   "battleship/logic.js", "battleship/game.js"
