@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <title>Checkers</title>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="../options.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="home" href="../index.html">Home</a>
+
+  <div class="options">
+    <button type="button" id="options-toggle" class="options-toggle" aria-expanded="false" aria-controls="options-panel">
+      Options
+      <span class="chevron" aria-hidden="true"></span>
+    </button>
+
+    <div id="options-panel" class="options-panel" tabindex="-1" hidden>
+      <fieldset class="setting">
+        <legend>Mode</legend>
+        <div class="segmented three">
+          <label class="segment">
+            <input type="radio" name="mode" value="two-player" checked>
+            <span>2 Players</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="mode" value="computer">
+            <span>Computer</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="mode" value="online">
+            <span>Online</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset id="difficulty" class="setting" hidden>
+        <legend>Difficulty</legend>
+        <div class="segmented three">
+          <label class="segment">
+            <input type="radio" name="level" value="easy">
+            <span>Easy</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="level" value="medium" checked>
+            <span>Medium</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="level" value="hard">
+            <span>Hard</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset id="side" class="setting" hidden>
+        <legend>You move</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="side" value="0" checked>
+            <span>First</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="side" value="1">
+            <span>Second</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Appearance</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="theme" value="dark">
+            <span>Dark</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="group">
+        <button type="button" id="sound-toggle" class="option-row sound-toggle" role="switch" aria-checked="true">Sound</button>
+      </div>
+
+      <div class="group">
+        <button type="button" id="score-reset" class="option-row score-reset" aria-disabled="true">Reset score</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="game">
+    <header class="masthead">
+      <h1>Checkers</h1>
+    </header>
+
+    <section class="score-wrap" aria-label="Score">
+      <dl class="score">
+        <div class="score-item" id="side-0">
+          <dt id="name-0">Black</dt>
+          <dd id="score-0">0</dd>
+        </div>
+        <div class="score-item">
+          <dt>Draws</dt>
+          <dd id="score-draws">0</dd>
+        </div>
+        <div class="score-item" id="side-1">
+          <dt id="name-1">Red</dt>
+          <dd id="score-1">0</dd>
+        </div>
+      </dl>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite" data-result></p>
+
+    <div class="board-wrap">
+      <div class="board">
+        <div id="squares" class="squares" role="group" aria-label="Checkers board"></div>
+        <div id="pieces" class="pieces" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="undo" class="restart secondary undo" disabled>Undo</button>
+      <button type="button" id="restart" class="restart secondary">New game</button>
+    </div>
+  </main>
+
+  <script src="../sound.js"></script>
+  <script src="../menu.js"></script>
+  <script src="logic.js"></script>
+  <script src="../friend.js"></script>
+  <script src="game.js"></script>
+  <template id="rules">
+    <p>Capture all your opponent's pieces, or leave them with no move.</p>
+    <h3>Moving</h3>
+    <ul>
+      <li>Pieces move one square diagonally forward, on the dark squares.</li>
+      <li>Jump over an opponent's piece to capture it.</li>
+      <li>If you can jump, you must. Keep jumping while you can.</li>
+      <li>A piece reaching the far side becomes a king, which also moves backwards. That ends the turn.</li>
+    </ul>
+    <h3>Draws</h3>
+    <ul>
+      <li>40 moves each without a capture or a move by an uncrowned piece, or the same position three times.</li>
+    </ul>
+    <h3>Good to know</h3>
+    <ul>
+      <li><b>Undo</b> works offline.</li>
+      <li>Online: invite a friend with the link or code. You have 60 seconds a move; running out once loses.</li>
+    </ul>
+  </template>
+  <script src="../help.js"></script>
+</body>
+</html>

@@ -124,7 +124,7 @@ button {
 
 .cell[data-mark]::before,
 .cell[data-mark]::after {
-  animation: mark-in 320ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  animation: mark-in 160ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
 @keyframes mark-in {
@@ -181,24 +181,16 @@ button {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   opacity: 0;
-  transition: stroke-dashoffset 300ms ease-out, opacity 0ms linear 300ms;
+  transition: stroke-dashoffset 220ms ease-out, opacity 0ms linear 220ms;
 }
 
 .win-line.active {
   stroke-dashoffset: 0;
   opacity: 1;
-  transition: stroke-dashoffset 300ms ease-out, opacity 0ms;
+  transition: stroke-dashoffset 220ms ease-out, opacity 0ms;
 }
 
 /* Quiet while a game is running, so it turns primary when it is the next step. */
-.game:has(.board:not(.finished)) .restart {
-  background: var(--tile);
-  color: var(--link);
-}
-
-.game:has(.board:not(.finished)) .restart:hover {
-  background: var(--tile-hover);
-}
 
 .options-toggle:focus-visible,
 .option-row:focus-visible,
@@ -373,6 +365,12 @@ button {
 @media (max-width: 43rem) and (min-height: 521px) {
   .game {
     padding-bottom: 4.5rem;
+  }
+
+  /* The body already keeps this room free for the friend status, so adding
+     it twice made the page scroll into blank space. */
+  body:has(.friend-clock) .game {
+    padding-bottom: 0;
   }
 
   .game > .restart {

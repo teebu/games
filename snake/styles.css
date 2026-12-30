@@ -1,0 +1,142 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--page);
+}
+
+:root {
+  --snake: #30a14e;
+  --head: #23803b;
+  --food: #ff3b30;
+}
+
+:root[data-theme="dark"] {
+  --snake: #32c759;
+  --head: #6ee08c;
+  --food: #ff453a;
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  padding: 4.5rem 1rem 1.5rem;
+  background: var(--page);
+  color: var(--ink);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.game {
+  max-width: 36rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.masthead {
+  margin: 0 0 1rem;
+}
+
+.score {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 14rem);
+}
+
+.status {
+  margin-bottom: 0.5rem;
+}
+
+.status.finished {
+  font-size: 1.3125rem;
+}
+
+/* Square, and short enough that the buttons never cover it. */
+.board {
+  width: min(100%, 30rem, max(13rem, 100vh - 22.25rem));
+  width: min(100%, 30rem, max(13rem, 100svh - 22.25rem));
+  aspect-ratio: 1;
+  margin: 0 auto;
+  /* Keeps the corner squares clear of the rounded corners. */
+  padding: 6px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--tile);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  cursor: pointer;
+  /* Swipes steer here; the rest of the page still scrolls. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.board:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 3px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.actions .restart {
+  min-width: 9rem;
+  transition: background-color 150ms ease, transform 250ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* On a phone the buttons stay at the bottom, as in the other games. */
+@media (max-width: 43rem) and (min-height: 521px) {
+  .game {
+    padding-bottom: 4.5rem;
+  }
+
+  .actions {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 3;
+    margin: 0;
+    padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    background: var(--page);
+  }
+}
+
+/* A wider screen has a taller title and no bar pinned to the bottom. */
+@media (min-width: 43.01rem) {
+  .board {
+    width: min(100%, 30rem, max(13rem, 100vh - 23.5rem));
+    width: min(100%, 30rem, max(13rem, 100svh - 23.5rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions .restart {
+    transition-duration: 0s;
+  }
+}
+
+@media (forced-colors: active) {
+  .board {
+    border: 1px solid ButtonText;
+  }
+}
+
+.actions .restart[hidden] {
+  display: none;
+}

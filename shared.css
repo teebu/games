@@ -10,6 +10,7 @@
 
 :root {
   color-scheme: light;
+  --veil: rgb(255 255 255 / 35%);
 
   /* Apple devices keep San Francisco; everywhere else gets the bundled Inter. */
   --font-sans: -apple-system, BlinkMacSystemFont, "Inter", system-ui,
@@ -41,6 +42,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --veil: rgb(0 0 0 / 25%);
 
   --page: #000000;
   --tile: #1d1d1f;
@@ -73,7 +75,7 @@ body {
 
 h1 {
   margin: 0;
-  font-size: clamp(2.5rem, 11vw, 3.5rem);
+  font-size: clamp(2.25rem, 6vh, 3.5rem);
   font-weight: 700;
   line-height: 1.07;
   letter-spacing: -0.035em;
@@ -231,9 +233,24 @@ h1 {
   justify-content: center;
   padding: 4.5rem 1rem 1rem;
   overflow-y: auto;
-  background: color-mix(in srgb, var(--page) 55%, transparent);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+}
+
+/* Every pop-up blurs the page behind it the same way. The tint is light, so
+   the page still shows through, above all on black. Kept with reduced
+   transparency too: without the blur there is only a blank screen. */
+.friend,
+.promotion {
+  background: var(--veil);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* Apart from the rule above: a browser that did not know ::backdrop would
+   drop the whole list with it. */
+dialog.help::backdrop {
+  background: var(--veil, rgb(0 0 0 / 30%));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 .friend-card {
@@ -466,4 +483,46 @@ h1 {
   html body:has(.friend-clock) {
     padding-bottom: 5rem;
   }
+}
+
+/* Buttons mean the same thing on every page: blue is the next thing to do,
+   grey is everything else. */
+.restart.secondary {
+  background: var(--tile);
+  color: var(--link);
+}
+
+.restart.secondary:hover,
+.restart.secondary:active {
+  background: var(--tile-hover);
+}
+
+.restart.secondary[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Once a game is over, New game is the thing to do next. */
+main:has(.finished) #restart.restart {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.restart:disabled,
+.restart[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.restart.secondary:disabled,
+.restart.secondary[aria-disabled="true"] {
+  background: var(--tile);
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Taps act at once: no wait to see whether it is a double tap. */
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }

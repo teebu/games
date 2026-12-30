@@ -2,9 +2,10 @@
 import { DurableObject } from "cloudflare:workers";
 import referee from "./referee.js";
 
-const GAMES = ["tictactoe", "battleship"];
+const GAMES = ["tictactoe", "battleship", "checkers", "chess", "memory"];
 const CODE = /^[A-HJ-NP-Z2-9]{8}$/;
 const TURN_SECONDS = 30;
+const SLOW_TURN_SECONDS = { checkers: 60, chess: 120 };
 const PLACE_SECONDS = 120;
 const PLACE_GRACE = 5; // lets a browser send its auto-placed fleet
 const SILENT_MS = 30000; // browsers ping every 5 seconds
@@ -60,7 +61,7 @@ export class Room extends DurableObject {
       room.phase = phase;
       const seconds = phase === "over" || phase === "lobby" ? 0 : phase === "place"
         ? this.seconds("PLACE_SECONDS", PLACE_SECONDS)
-        : this.seconds("TURN_SECONDS", TURN_SECONDS);
+        : this.seconds("TURN_SECONDS", SLOW_TURN_SECONDS[room.game] || TURN_SECONDS);
       room.deadline = seconds ? Date.now() + seconds * 1000 : 0;
       for (const role of ["host", "guest"]) {
         this.deliver(role, {

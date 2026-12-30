@@ -4,7 +4,7 @@
   var logic = window.Minefield;
   var BEST_KEY = "minefield.best";
   var LEVEL_KEY = "minefield.level";
-  var HOLD_MS = 400;
+  var HOLD_MS = 320;
 
   var field = document.getElementById("field");
   var status = document.getElementById("status");
@@ -83,6 +83,7 @@
     document.getElementById("time").textContent = "0";
     field.textContent = "";
     field.style.setProperty("--columns", board.columns);
+    field.dataset.level = level;
     board.state.forEach(function (_, i) {
       var cell = document.createElement("button");
       cell.type = "button";
@@ -99,13 +100,15 @@
   function finish(win) {
     window.clearInterval(clock);
     var time = elapsed();
+    // The last tick may be a second behind the time being recorded.
+    document.getElementById("time").textContent = time;
     if (win && !(best[level] <= time)) {
       best[level] = time;
       write(BEST_KEY, JSON.stringify(best));
     }
     status.textContent = win ? "You cleared it" : "Boom. You hit a mine";
     status.classList.add("finished");
-    sound.play(win ? "win" : "lose");
+    sound.play(win ? "win" : "sunk");
   }
 
   function toggleFlag(index) {
@@ -130,7 +133,8 @@
     }
     if (!started) {
       started = Date.now();
-      status.textContent = "Hold a square to flag it.";
+      status.textContent = window.matchMedia("(pointer: coarse)").matches
+        ? "Hold a square to flag it." : "Right-click a square to flag it.";
       clock = window.setInterval(function () {
         document.getElementById("time").textContent = elapsed();
       }, 250);

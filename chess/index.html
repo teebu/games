@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <title>Chess</title>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="../options.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="home" href="../index.html">Home</a>
+
+  <div class="options">
+    <button type="button" id="options-toggle" class="options-toggle" aria-expanded="false" aria-controls="options-panel">
+      Options
+      <span class="chevron" aria-hidden="true"></span>
+    </button>
+
+    <div id="options-panel" class="options-panel" tabindex="-1" hidden>
+      <fieldset class="setting">
+        <legend>Mode</legend>
+        <div class="segmented three">
+          <label class="segment">
+            <input type="radio" name="mode" value="two-player" checked>
+            <span>2 Players</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="mode" value="computer">
+            <span>Computer</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="mode" value="online">
+            <span>Online</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset id="difficulty" class="setting" hidden>
+        <legend>Difficulty</legend>
+        <div class="segmented three">
+          <label class="segment">
+            <input type="radio" name="level" value="easy">
+            <span>Easy</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="level" value="medium" checked>
+            <span>Medium</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="level" value="hard">
+            <span>Hard</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset id="side" class="setting" hidden>
+        <legend>Play as</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="side" value="0" checked>
+            <span>White</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="side" value="1">
+            <span>Black</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Appearance</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="theme" value="dark">
+            <span>Dark</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="group">
+        <button type="button" id="sound-toggle" class="option-row sound-toggle" role="switch" aria-checked="true">Sound</button>
+      </div>
+
+      <div class="group">
+        <button type="button" id="score-reset" class="option-row score-reset" aria-disabled="true">Reset record</button>
+      </div>
+    </div>
+  </div>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="piece-p" viewBox="0 0 45 45"><path d="M16 35c0-6 3.5-8 4-14h5c.5 6 4 8 4 14z"/><circle cx="22.5" cy="15.5" r="6.5"/><rect x="9.5" y="35" width="26" height="6" rx="3"/></symbol>
+    <symbol id="piece-r" viewBox="0 0 45 45"><path d="M14 35l2-17h13l2 17z"/><path d="M11.5 8h5v4h3.5V8h5v4h3.500V8h5v9a2 2 0 0 1-2 2h-18a2 2 0 0 1-2-2z"/><rect x="9.5" y="35" width="26" height="6" rx="3"/></symbol>
+    <symbol id="piece-n" viewBox="0 0 45 45"><path d="M13 35c0-8 8-10 9-15l-6 4c-3 2-7-1-5-4l7-9 2-6 4 4c8 2 11 9 11 17 0 4-1 6-1 9z"/><circle class="detail" cx="21" cy="14" r="1.4"/><rect x="9.5" y="35" width="26" height="6" rx="3"/></symbol>
+    <symbol id="piece-b" viewBox="0 0 45 45"><path d="M16 35c1-4 2-5 2-8-7-5-4-14 4.500-20 8.500 6 11.5 15 4.500 20 0 3 1 4 2 8z"/><circle cx="22.500" cy="6" r="3"/><path class="line" d="M25.500 14l-6 8"/><rect x="9.5" y="35" width="26" height="6" rx="3"/></symbol>
+    <symbol id="piece-q" viewBox="0 0 45 45"><path d="M13 35l-4-21 8 9 5.500-13 5.500 13 8-9-4 21z"/><circle cx="9" cy="13" r="3"/><circle cx="22.500" cy="8.500" r="3"/><circle cx="36" cy="13" r="3"/><rect x="9.5" y="35" width="26" height="6" rx="3"/></symbol>
+    <symbol id="piece-k" viewBox="0 0 45 45"><path d="M20.500 3h4v4h4v4h-4v7h-4v-7h-4V7h4z"/><path d="M14 35c-10-12 0-22 8.500-15 8.500-7 18.500 3 8.500 15z"/><rect x="9.5" y="35" width="26" height="6" rx="3"/></symbol>
+  </svg>
+
+  <main class="game">
+    <header class="masthead">
+      <h1>Chess</h1>
+    </header>
+
+    <p id="status" class="status" role="status" aria-live="polite" data-result></p>
+
+    <div class="table">
+    <div id="taken-top" class="taken" role="img"></div>
+    <div class="board-wrap">
+      <div id="board" class="board" role="group" aria-label="Chess board. Arrow keys move, Enter picks up and places a piece."></div>
+
+      <div id="promotion" class="promotion" role="dialog" aria-modal="true" aria-labelledby="promotion-title" hidden>
+        <div class="promotion-card">
+          <h2 id="promotion-title">Promote to</h2>
+          <div id="promotion-choices" class="promotion-choices"></div>
+          <button type="button" id="promotion-cancel" class="promotion-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="taken-bottom" class="taken" role="img"></div>
+    </div>
+
+    <p id="record" class="record" hidden></p>
+
+    <div class="actions">
+      <button type="button" id="undo" class="restart secondary undo" disabled>Undo</button>
+      <button type="button" id="restart" class="restart secondary">New game</button>
+    </div>
+  </main>
+
+  <script src="../sound.js"></script>
+  <script src="../menu.js"></script>
+  <script src="logic.js"></script>
+  <script src="../friend.js"></script>
+  <script src="game.js"></script>
+  <template id="rules">
+    <p>Checkmate the other king: attack it so that it cannot escape.</p>
+    <h3>Moving</h3>
+    <ul>
+      <li>Tap a piece to see where it can go, then tap a square. You can also drag.</li>
+      <li>You may never leave your own king in check.</li>
+      <li>Castling, en passant and pawn promotion all work as usual.</li>
+    </ul>
+    <h3>Draws</h3>
+    <ul>
+      <li>Stalemate, the same position three times, 50 moves each without a capture or pawn move, or too few pieces to checkmate.</li>
+    </ul>
+    <h3>Good to know</h3>
+    <ul>
+      <li><b>Undo</b> works offline.</li>
+      <li>Online: invite a friend with the link or code. You have 2 minutes a move; running out once loses.</li>
+    </ul>
+  </template>
+  <script src="../help.js"></script>
+</body>
+</html>

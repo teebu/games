@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <title>Snake</title>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="../options.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="home" href="../index.html">Home</a>
+
+  <div class="options">
+    <button type="button" id="options-toggle" class="options-toggle" aria-expanded="false" aria-controls="options-panel">
+      Options
+      <span class="chevron" aria-hidden="true"></span>
+    </button>
+
+    <div id="options-panel" class="options-panel" tabindex="-1" hidden>
+      <fieldset class="setting">
+        <legend>Speed</legend>
+        <div class="segmented three">
+          <label class="segment">
+            <input type="radio" name="speed" value="slow">
+            <span>Slow</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="speed" value="normal" checked>
+            <span>Normal</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="speed" value="fast">
+            <span>Fast</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Appearance</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="theme" value="dark">
+            <span>Dark</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="group">
+        <button type="button" id="sound-toggle" class="option-row sound-toggle" role="switch" aria-checked="true">Sound</button>
+      </div>
+
+      <div class="group">
+        <button type="button" id="score-reset" class="option-row score-reset" aria-disabled="true">Reset best scores</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="game">
+    <header class="masthead">
+      <h1>Snake</h1>
+    </header>
+
+    <section class="score-wrap" aria-label="Score">
+      <dl class="score">
+        <div class="score-item">
+          <dt>Score</dt>
+          <dd id="score">0</dd>
+        </div>
+        <div class="score-item">
+          <dt>Best</dt>
+          <dd id="best">–</dd>
+        </div>
+      </dl>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite" data-result data-again="play"></p>
+
+    <div id="board" class="board" tabindex="0" role="application"
+         aria-label="Snake board. Steer with swipes, arrow keys or W A S D. Space pauses.">
+      <canvas id="canvas" aria-hidden="true"></canvas>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="play" class="restart">Play</button>
+      <button type="button" id="restart" class="restart secondary">New game</button>
+    </div>
+  </main>
+
+  <script src="../sound.js"></script>
+  <script src="../menu.js"></script>
+  <script src="logic.js"></script>
+  <script src="game.js"></script>
+  <template id="rules">
+    <p>Eat the food to grow, without running into yourself.</p>
+    <h3>Controls</h3>
+    <ul>
+      <li>Click or tap the board to turn that way. You can also swipe, or use the arrow keys or W A S D.</li>
+      <li>Space or P pauses.</li>
+    </ul>
+    <h3>Options</h3>
+    <ul>
+      <li>Pass through any edge to come out the other side.</li>
+      <li>Pick a speed. The snake also gets a little faster as it eats.</li>
+    </ul>
+  </template>
+  <script src="../help.js"></script>
+</body>
+</html>

@@ -4,7 +4,7 @@
   var logic = window.Battleship;
   var SIZE = logic.SIZE;
   var LETTERS = "ABCDEFGHIJ";
-  var DELAY = 650;
+  var DELAY = 550;
 
   var status = document.getElementById("status");
   var restart = document.getElementById("restart");
@@ -96,7 +96,7 @@
   // One sound a shot; the last one is left to the win or loss tune.
   function shotSound(hit, sunk) {
     if (!over) {
-      sound.play(sunk ? "sunk" : hit ? "hit" : "miss");
+      sound.play(sunk ? "sunk" : hit ? "hit" : "splash");
     }
   }
 

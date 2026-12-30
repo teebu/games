@@ -7,6 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
   <link rel="apple-touch-icon" href="../icons/icon-180.png">
   <title>Minefield</title>
   <link rel="stylesheet" href="../shared.css">
@@ -88,13 +89,13 @@
       </dl>
     </section>
 
-    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="status" class="status" role="status" aria-live="polite" data-result></p>
 
     <div id="field" class="field" role="group" aria-label="Minefield"></div>
 
     <div class="actions">
       <button type="button" id="flag-mode" class="restart secondary" aria-pressed="false">Flag</button>
-      <button type="button" id="restart" class="restart">New game</button>
+      <button type="button" id="restart" class="restart secondary">New game</button>
     </div>
   </main>
 
@@ -102,5 +103,20 @@
   <script src="../menu.js"></script>
   <script src="logic.js"></script>
   <script src="game.js"></script>
+  <template id="rules">
+    <p>Open every square that has no mine.</p>
+    <h3>Play</h3>
+    <ul>
+      <li>Tap a square to dig. Your first dig is always safe.</li>
+      <li>A number shows how many mines touch that square.</li>
+      <li>Hold, right-click or use <b>Flag</b> to mark a mine.</li>
+      <li>Tap a number with that many flags around it to open the rest.</li>
+    </ul>
+    <h3>Keyboard</h3>
+    <ul>
+      <li>Arrows move, Enter digs, F flags.</li>
+    </ul>
+  </template>
+  <script src="../help.js"></script>
 </body>
 </html>

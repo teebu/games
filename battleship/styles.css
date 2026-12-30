@@ -283,7 +283,6 @@ body.dragging * {
 }
 
 .restart:disabled {
-  opacity: 0.4;
   cursor: default;
 }
 
@@ -296,16 +295,6 @@ body.dragging * {
 }
 
 /* Quiet while a game is running, as in the other games. */
-.restart.secondary,
-.game:not(.over) #restart {
-  background: var(--tile);
-  color: var(--link);
-}
-
-.restart.secondary:hover,
-.game:not(.over) #restart:hover {
-  background: var(--tile-hover);
-}
 
 /* Stacked on a phone, the buttons would sit below the screen: keep them in view
    while placing, and drop the tray once it is empty. */
@@ -328,6 +317,33 @@ body.dragging * {
 
   .game.fleet-ready .dock {
     display: none;
+  }
+
+  /* New game stays in view after a game too. Not while the friend status
+     is showing: it uses the same corner of the screen. */
+  body:not(:has(.friend-clock:not([hidden]))) .game.over {
+    padding-bottom: 4.5rem;
+  }
+
+  body:not(:has(.friend-clock:not([hidden]))) .game.over .actions {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 3;
+    margin: 0;
+    padding: 0.75rem 0 calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    background: var(--page);
+  }
+
+  /* The body already keeps this room free for the friend status. */
+  body:has(.friend-clock) .game.over {
+    padding-bottom: 0;
+  }
+
+  /* Online, the turn clock has the bottom edge; the setup buttons sit above it. */
+  body:has(.friend-clock:not([hidden])) .game.setup .actions {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

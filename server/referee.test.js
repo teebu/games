@@ -79,3 +79,91 @@ test("only clean status updates are passed to the other player", function () {
   assert.deepEqual(referee.handle(room, "guest", { type: "away", away: "yes" })[0].message,
     { type: "away", away: false });
 });
+
+["chess", "checkers"].forEach(function (game) {
+  var rules = require("../" + game + "/logic.js");
+
+  function started() {
+    var room = referee.newRoom(game);
+    referee.handle(room, "host", { type: "accept" });
+    referee.handle(room, "guest", { type: "accept" });
+    return room;
+  }
+
+  test(game + ": only a legal move on your own turn reaches both players", function () {
+    var room = started();
+    var move = rules.legalMoves(room.state)[0];
+    assert.deepEqual(referee.handle(room, "guest", { type: "move", move: move }), []);
+    assert.deepEqual(referee.handle(room, "host", { type: "move", move: { path: [0, 63] } }), []);
+    var out = referee.handle(room, "host", { type: "move", move: move });
+    assert.deepEqual(out.map(function (m) { return m.to; }), ["host", "guest"]);
+    assert.equal(room.turn, "guest");
+  });
+
+  test(game + ": running out of time once forfeits", function () {
+    var room = started();
+    var out = referee.expire(room);
+    assert.equal(room.over, true);
+    assert.deepEqual(out.map(function (m) { return m.message; }),
+      [{ type: "forfeit", won: false }, { type: "forfeit", won: true }]);
+  });
+});
+
+// A memory room with the deck dealt.
+function dealt(size) {
+  var room = referee.newRoom("memory");
+  referee.handle(room, "host", { type: "accept", size: size });
+  referee.handle(room, "guest", { type: "accept", size: "large" });
+  return room;
+}
+
+function pairOf(room, index) {
+  return room.state.cards.indexOf(room.state.cards[index], index + 1);
+}
+
+test("memory: the host picks the size, and no face is sent before its flip", function () {
+  var room = referee.newRoom("memory");
+  referee.handle(room, "host", { type: "accept", size: "small" });
+  var out = referee.handle(room, "guest", { type: "accept", size: "large" });
+  assert.equal(room.state.cards.length, 12);
+  out.forEach(function (m) { assert.deepEqual(Object.keys(m.message).indexOf("cards"), -1); });
+  var flipped = referee.handle(room, "host", { type: "flip", index: 0 });
+  assert.deepEqual(flipped[1].message, { type: "flip", index: 0, symbol: room.state.cards[0] });
+});
+
+test("memory: only the player on turn flips; a match keeps the turn", function () {
+  var room = dealt("medium");
+  assert.equal(referee.handle(room, "guest", { type: "flip", index: 0 }).length, 0);
+  referee.handle(room, "host", { type: "flip", index: 0 });
+  assert.equal(referee.handle(room, "host", { type: "flip", index: 0 }).length, 0);
+  assert.equal(referee.handle(room, "host", { type: "flip", index: 99 }).length, 0);
+  referee.handle(room, "host", { type: "flip", index: pairOf(room, 0) });
+  assert.equal(room.turn, "host");
+  assert.equal(referee.phase(room), "turn:1");
+});
+
+test("memory: a miss passes the turn, and so does running out of time", function () {
+  var room = dealt("medium");
+  var other = room.state.cards.findIndex(function (c) { return c !== room.state.cards[0]; });
+  referee.handle(room, "host", { type: "flip", index: 0 });
+  referee.handle(room, "host", { type: "flip", index: other });
+  assert.equal(room.turn, "guest");
+  referee.handle(room, "guest", { type: "flip", index: 0 });
+  assert.equal(referee.expire(room)[0].message.type, "skip");
+  assert.equal(room.turn, "host");
+  assert.deepEqual(room.state.open, []);
+  assert.equal(room.state.turn, 1);
+});
+
+test("memory: the game ends with the last pair and can be dealt again", function () {
+  var room = dealt("small");
+  room.state.cards.forEach(function (_, i) {
+    if (!room.state.owner[i]) {
+      referee.handle(room, "host", { type: "flip", index: i });
+      referee.handle(room, "host", { type: "flip", index: pairOf(room, i) });
+    }
+  });
+  assert.equal(room.over, true);
+  assert.equal(referee.handle(room, "guest", { type: "restart" })[0].message.type, "restart");
+  assert.equal(referee.phase(room), "lobby");
+});

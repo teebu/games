@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" href="../icons/icon-192.png">
+  <link rel="apple-touch-icon" href="../icons/icon-180.png">
+  <title>Lantern</title>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="../options.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="home" href="../index.html">Home</a>
+
+  <div class="options">
+    <button type="button" id="options-toggle" class="options-toggle" aria-expanded="false" aria-controls="options-panel">
+      Options
+      <span class="chevron" aria-hidden="true"></span>
+    </button>
+
+    <div id="options-panel" class="options-panel" tabindex="-1" hidden>
+      <fieldset class="setting">
+        <legend>Puzzle</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="puzzle" value="daily" checked>
+            <span>Daily</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="puzzle" value="practice">
+            <span>Practice</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Appearance</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="theme" value="dark">
+            <span>Dark</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="setting">
+        <p class="stats-title" id="stats-title">Daily record</p>
+        <dl class="stats group" aria-labelledby="stats-title">
+          <div><dt>Played</dt><dd id="played">0</dd></div>
+          <div><dt>Won</dt><dd id="rate">0%</dd></div>
+          <div><dt>Streak</dt><dd id="streak">0</dd></div>
+          <div><dt>Best</dt><dd id="best">0</dd></div>
+        </dl>
+      </div>
+
+      <div class="group">
+        <button type="button" id="contrast-toggle" class="option-row sound-toggle" role="switch" aria-checked="false">High contrast</button>
+      </div>
+
+      <div class="group">
+        <button type="button" id="sound-toggle" class="option-row sound-toggle" role="switch" aria-checked="true">Sound</button>
+      </div>
+
+      <div class="group">
+        <button type="button" id="score-reset" class="option-row score-reset" aria-disabled="true">Reset statistics</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="game">
+    <header class="masthead">
+      <h1>Lantern</h1>
+      <p id="subtitle" class="subtitle"></p>
+    </header>
+
+    <div class="play">
+      <div id="board" class="board" role="group" aria-label="Guesses"></div>
+      <p id="status" class="toast" role="status" aria-live="polite"></p>
+    </div>
+    <p id="spoken" class="visually-hidden" aria-live="polite"></p>
+
+    <div id="keyboard" class="keyboard" role="group" aria-label="Keyboard"></div>
+    <div class="actions">
+      <button type="button" id="result-open" class="restart result-open" hidden>See result</button>
+      <button type="button" id="restart" class="restart secondary" hidden>New game</button>
+    </div>
+  </main>
+
+  <dialog id="result" class="help result" aria-labelledby="result-title">
+    <h2 id="result-title" class="help-title"></h2>
+    <p id="result-word" class="result-word"></p>
+    <dl class="result-stats">
+      <div><dt>Played</dt><dd data-stat="played"></dd></div>
+      <div><dt>Won</dt><dd data-stat="rate"></dd></div>
+      <div><dt>Streak</dt><dd data-stat="streak"></dd></div>
+      <div><dt>Best</dt><dd data-stat="best"></dd></div>
+    </dl>
+    <button type="button" id="next" class="help-done"></button>
+    <button type="button" id="result-close" class="result-close">Close</button>
+  </dialog>
+
+  <script src="../sound.js"></script>
+  <script src="../menu.js"></script>
+  <script src="words.js"></script>
+  <script src="logic.js"></script>
+  <script src="game.js"></script>
+  <template id="rules">
+    <p>Guess the five-letter word in six tries.</p>
+    <h3>After each guess, the tiles change colour</h3>
+    <ul>
+      <li><span class="help-key" style="background:#248a3d"></span><b>Green</b>: right letter, right spot.</li>
+      <li><span class="help-key" style="background:#ffcc00"></span><b>Yellow</b>: in the word, wrong spot.</li>
+      <li><span class="help-key" style="background:#8e8e93"></span><b>Grey</b>: not in the word.</li>
+    </ul>
+    <h3>Good to know</h3>
+    <ul>
+      <li>A repeated letter is coloured only as many times as the word has it.</li>
+      <li><b>Daily</b> gives one word a day; <b>Practice</b> is unlimited: <b>New game</b> starts another word at any time.</li>
+      <li><b>High contrast</b> in Options swaps green and yellow for orange and blue.</li>
+    </ul>
+  </template>
+  <script src="../help.js"></script>
+</body>
+</html>
