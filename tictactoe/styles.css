@@ -368,3 +368,20 @@ button {
   display: inline-block;
   visibility: hidden;
 }
+
+/* On a phone, New game stays at the bottom of the screen, as in Battleship. */
+@media (max-width: 43rem) and (min-height: 521px) {
+  .game {
+    padding-bottom: 4.5rem;
+  }
+
+  .game > .restart {
+    position: fixed;
+    right: 0;
+    bottom: 0.75rem;
+    left: 0;
+    z-index: 3;
+    width: max-content;
+    margin: 0 auto;
+  }
+}
