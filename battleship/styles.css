@@ -310,11 +310,18 @@ body.dragging * {
 /* Stacked on a phone, the buttons would sit below the screen: keep them in view
    while placing, and drop the tray once it is empty. */
 @media (max-width: 43rem) {
+  .game.setup {
+    padding-bottom: 4.5rem;
+  }
+
+  /* Fixed, not sticky, so they stay put however tall the page is. */
   .game.setup .actions {
-    position: sticky;
+    position: fixed;
+    right: 0;
     bottom: 0;
-    z-index: 10;
-    margin-top: 0.75rem;
+    left: 0;
+    z-index: 3;
+    margin: 0;
     padding: 0.75rem 0;
     background: var(--page);
   }
