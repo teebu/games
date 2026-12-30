@@ -63,12 +63,17 @@ The tests use Node's built-in test runner and need no install.
 ## Contributing
 
 `main` is protected. Make a branch, open a pull request, and merge once the
-**test** check passes.
+**test** check passes. Merging deploys the site, and GitHub deletes the merged
+branch.
 
 ## Deploy
 
 The site runs on Cloudflare Workers, with one Durable Object per online game.
-With your own Cloudflare account:
+Cloudflare Workers Builds watches this repository and deploys every push to
+`main`, so there is nothing to run by hand. The result shows on the commit as
+the **Workers Builds: games** check.
+
+To deploy your own copy with your own Cloudflare account:
 
 ```sh
 npx wrangler login
