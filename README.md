@@ -11,6 +11,13 @@ small Cloudflare Worker for online play.
 
 In Minefield, tap to dig and hold (or right-click) to flag.
 
+## Play without the browser bars
+
+On a phone, add the site to your home screen and open it from the icon:
+
+- iPhone (Safari): **Share**, then **Add to Home Screen**.
+- Android (Chrome): menu **⋮**, then **Add to Home screen** or **Install app**.
+
 ## Run locally
 
 To play without online mode, open `index.html` in a browser.

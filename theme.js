@@ -56,6 +56,12 @@
 
   function applyTheme(theme) {
     root.setAttribute("data-theme", theme);
+    // The phone's status bar follows the page colour.
+    var bar = typeof document.querySelector === "function" &&
+      document.querySelector('meta[name="theme-color"]');
+    if (bar) {
+      bar.setAttribute("content", theme === "dark" ? "#000000" : "#ffffff");
+    }
     updateControls(theme);
   }
 
