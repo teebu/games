@@ -89,11 +89,14 @@
         <div id="soil" class="soil" aria-hidden="true"></div>
         <div id="tiles" class="tiles" aria-hidden="true"></div>
       </div>
-      <div id="overlay" class="overlay" role="dialog" aria-labelledby="overlay-title" aria-describedby="overlay-note" hidden>
-        <h2 id="overlay-title"></h2>
-        <p id="overlay-note"></p>
-        <button type="button" id="overlay-primary" class="restart"></button>
-        <button type="button" id="overlay-secondary" class="restart secondary"></button>
+      <div id="overlay" class="overlay sheet" role="dialog" aria-labelledby="overlay-title" aria-describedby="overlay-note" hidden>
+        <div class="sheet-card">
+          <h2 id="overlay-title"></h2>
+          <p id="overlay-note"></p>
+          <button type="button" id="overlay-primary" class="restart"></button>
+          <button type="button" id="overlay-secondary" class="restart secondary"></button>
+          <button type="button" id="overlay-close" class="sheet-close" hidden>Close</button>
+        </div>
       </div>
     </div>
 

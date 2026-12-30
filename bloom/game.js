@@ -21,6 +21,8 @@
   var overlayNote = document.getElementById("overlay-note");
   var primary = document.getElementById("overlay-primary");
   var secondary = document.getElementById("overlay-secondary");
+  var closeButton = document.getElementById("overlay-close");
+  var dismissed = false; // the ending was closed, to look at the garden
   var status = document.getElementById("status");
   var announcer = document.getElementById("announcer");
   var undoButton = document.getElementById("undo");
@@ -210,12 +212,15 @@
   function showOverlay() {
     var winning = logic.awaitingChoice(state);
     var over = !winning && logic.isOver(state);
-    overlay.hidden = !winning && !over;
+    dismissed = dismissed && over;
+    overlay.hidden = !winning && (!over || dismissed);
     board.classList.toggle("covered", !overlay.hidden);
     if (overlay.hidden) {
       return;
     }
     overlay.dataset.kind = winning ? "win" : "over";
+    overlay.classList.add("ending");
+    closeButton.hidden = !over;
     overlayTitle.textContent = winning ? "Full bloom" : "No moves left";
     overlayNote.textContent = winning
       ? "You grew a 2048. Keep going for an even bigger one?"
@@ -245,6 +250,8 @@
     asking = true;
     overlay.hidden = false;
     overlay.dataset.kind = "confirm";
+    overlay.classList.remove("ending");
+    closeButton.hidden = true;
     board.classList.add("covered");
     overlayTitle.textContent = "Start over?";
     overlayNote.textContent = "This garden will be lost.";
@@ -398,6 +405,11 @@
     } else {
       undo();
     }
+    focusBoard();
+  });
+  closeButton.addEventListener("click", function () {
+    dismissed = true;
+    showOverlay();
     focusBoard();
   });
   undoButton.addEventListener("click", undo);

@@ -239,7 +239,8 @@ h1 {
    the page still shows through, above all on black. Kept with reduced
    transparency too: without the blur there is only a blank screen. */
 .friend,
-.promotion {
+.promotion,
+.sheet {
   background: var(--veil);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
@@ -253,7 +254,8 @@ dialog.help::backdrop {
   backdrop-filter: blur(10px);
 }
 
-.friend-card {
+.friend-card,
+.sheet-card {
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -525,4 +527,70 @@ main:has(.finished) #restart.restart {
 button {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* A game's own pop-up: over the whole page, with Home and Options left usable
+   above it, as for the online invite. */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  display: flex;
+  overflow-y: auto;
+  padding: 4.5rem 1rem 1rem;
+  text-align: center;
+  animation: sheet-in 200ms ease backwards;
+}
+
+/* The end of a game covers Home and Options too, as the shared result dialog
+   does. Every ending therefore has its own way to close it. */
+.sheet.ending {
+  z-index: 20;
+}
+
+.sheet[hidden],
+.sheet [hidden] {
+  display: none;
+}
+
+.sheet-card {
+  box-sizing: border-box;
+  padding: 1.25rem;
+  border-radius: 20px;
+}
+
+.sheet-card h2 {
+  margin: 0;
+  font-size: 1.3125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.sheet-card p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.sheet-card > .restart {
+  align-self: stretch;
+  margin-top: 1rem;
+}
+
+.sheet-card > .restart ~ .restart {
+  margin-top: 0.5rem;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
 }

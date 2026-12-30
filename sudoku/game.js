@@ -11,6 +11,7 @@
   var pad = document.getElementById("pad");
   var status = document.getElementById("status");
   var done = document.getElementById("done");
+  var dismissed = false; // the ending was closed, to look at the board
   var undoButton = document.getElementById("undo");
   var notesButton = document.getElementById("notes");
   var hintButton = document.getElementById("hint");
@@ -134,7 +135,7 @@
     });
     undoButton.disabled = over || !game.history.length;
     hintButton.disabled = over;
-    done.hidden = !over;
+    done.hidden = !over || dismissed;
     showBest();
   }
 
@@ -147,6 +148,7 @@
 
   function show(next) {
     calm();
+    dismissed = false;
     game = next;
     since = 0;
     selected = Math.max(0, game.values.indexOf(0));
@@ -351,6 +353,11 @@
   document.getElementById("again").addEventListener("click", function () {
     deal();
     cells[selected].focus();
+  });
+  document.getElementById("done-close").addEventListener("click", function () {
+    dismissed = true;
+    render();
+    restart.focus();
   });
   // Throwing away a game part way through takes a second tap.
   restart.addEventListener("click", function () {
