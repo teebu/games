@@ -1,0 +1,330 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--page);
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  padding: 4.5rem 1rem 1.5rem;
+  background: var(--page);
+  color: var(--ink);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.game {
+  max-width: 48rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.masthead {
+  margin: 0 0 1.5rem;
+}
+
+.score {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.waters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem;
+  justify-items: center;
+}
+
+.waters section {
+  width: min(100%, 23rem);
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sea {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.square {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 22%;
+  background: var(--tile);
+}
+
+button.square {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button.square[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* Hover marks a target only: your own ships never change under the pointer. */
+.sea:not(.own) .square[aria-disabled="false"]:hover {
+  background: var(--tile-hover);
+}
+
+.square:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: -1px;
+}
+
+.square[data-state="ship"] {
+  background: var(--mark-dim);
+}
+
+.square[data-state="sunk"] {
+  background: var(--ink);
+}
+
+/* A damaged ship keeps its hull; a white ring lifts the red dot off it. */
+.square[data-state="hit"][data-join] {
+  background: var(--mark-dim);
+}
+
+.square[data-state="hit"][data-join]::after {
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.square[data-state="miss"]::after,
+.square[data-state="hit"]::after,
+.square[data-state="sunk"]::after {
+  content: "";
+  position: absolute;
+  inset: 38%;
+  border-radius: 50%;
+  background: var(--mark-dim);
+}
+
+.square[data-state="hit"]::after,
+.square[data-state="sunk"]::after {
+  inset: 28%;
+  background: var(--destructive);
+}
+
+/* Only your own water matters while you place the fleet. */
+.game.setup .enemy {
+  display: none;
+}
+
+.own .square[data-preview="fits"] {
+  background: color-mix(in srgb, var(--link) 30%, var(--tile));
+}
+
+.own .square[data-preview="blocked"] {
+  background: color-mix(in srgb, var(--destructive) 35%, var(--tile));
+}
+
+/* A ship reads as one rounded hull, so neighbours stay distinct. */
+.square[data-join$="mid"] {
+  border-radius: 0;
+}
+
+.square[data-join="h-start"] {
+  border-radius: 45% 0 0 45%;
+}
+
+.square[data-join="h-end"] {
+  border-radius: 0 45% 45% 0;
+}
+
+.square[data-join="v-start"] {
+  border-radius: 45% 45% 0 0;
+}
+
+.square[data-join="v-end"] {
+  border-radius: 0 0 45% 45%;
+}
+
+.square[data-join$="start"]::before,
+.square[data-join$="mid"]::before {
+  content: "";
+  position: absolute;
+  background: inherit;
+}
+
+.square[data-join^="h"]::before {
+  top: 0;
+  bottom: 0;
+  left: 100%;
+  width: 2px;
+}
+
+.square[data-join^="v"]::before {
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 2px;
+}
+
+body.dragging,
+body.dragging * {
+  cursor: grabbing !important;
+}
+
+.game:not(.setup) .dock {
+  display: none;
+}
+
+.game.setup .own .square[data-state="ship"] {
+  cursor: grab;
+  touch-action: none;
+}
+
+.tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.piece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.7rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.piece.gone {
+  visibility: hidden;
+}
+
+.piece[aria-pressed="true"] {
+  background: var(--tile);
+}
+
+.piece:focus-visible {
+  outline: 3px solid var(--link);
+}
+
+/* A square slot fits the ship either way round, so turning moves nothing else. */
+.hull {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--length) * 1.4rem);
+  height: calc(var(--length) * 1.4rem);
+}
+
+.piece.down .hull {
+  flex-direction: column;
+}
+
+.hull i {
+  display: block;
+  width: 1.4rem;
+  height: 1.4rem;
+  background: var(--mark-dim);
+}
+
+.hull i:first-child {
+  border-radius: 45% 0 0 45%;
+}
+
+.hull i:last-child {
+  border-radius: 0 45% 45% 0;
+}
+
+.piece.down .hull i:first-child {
+  border-radius: 45% 45% 0 0;
+}
+
+.piece.down .hull i:last-child {
+  border-radius: 0 0 45% 45%;
+}
+
+.ghost {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  background: var(--mark-dim);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+  opacity: 0.85;
+}
+
+.restart:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* Quiet while a game is running, as in the other games. */
+.restart.secondary,
+.game:not(.over) #restart {
+  background: var(--tile);
+  color: var(--link);
+}
+
+.restart.secondary:hover,
+.game:not(.over) #restart:hover {
+  background: var(--tile-hover);
+}
+
+.restart[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .square {
+    border: 1px solid ButtonText;
+  }
+
+  .square[data-state="ship"]::after {
+    content: "■";
+  }
+
+  .square[data-state="miss"]::after {
+    background: CanvasText;
+  }
+
+  .square[data-state="hit"]::after,
+  .square[data-state="sunk"]::after {
+    background: Highlight;
+  }
+}
+
+/* There is no game to abandon yet, and tapping a ship already lifts it. */
+.game.setup #restart {
+  display: none;
+}
+
+.square[data-state="pending"] {
+  background: var(--tile-hover);
+}

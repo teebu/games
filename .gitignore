@@ -1,0 +1,29 @@
+# Dependencies, build output and local server state
+node_modules/
+dist/
+.wrangler/
+
+# Secrets
+.env
+.env.*
+.dev.vars*
+.beads-credential-key
+
+# Agent and issue-tracking tooling, installed per machine
+.beads/
+.dolt/
+*.db
+*.gate.lock*
+.gc/
+.agents/
+.claude/
+.codex/
+.opencode/
+worktrees/
+
+# Local planning notes
+plans/
+
+# Editor and OS files
+*.log
+.DS_Store

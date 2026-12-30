@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Tic-Tac-Toe board">
+  <rect width="400" height="300" fill="#e8e8ed"/>
+  <g fill="#fff">
+    <rect x="80" y="30" width="74" height="74" rx="14"/><rect x="163" y="30" width="74" height="74" rx="14"/><rect x="246" y="30" width="74" height="74" rx="14"/>
+    <rect x="80" y="113" width="74" height="74" rx="14"/><rect x="163" y="113" width="74" height="74" rx="14"/><rect x="246" y="113" width="74" height="74" rx="14"/>
+    <rect x="80" y="196" width="74" height="74" rx="14"/><rect x="163" y="196" width="74" height="74" rx="14"/><rect x="246" y="196" width="74" height="74" rx="14"/>
+  </g>
+  <g stroke="#1d1d1f" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M101 51l32 32m0-32l-32 32M184 134l32 32m0-32l-32 32M267 217l32 32m0-32l-32 32"/>
+    <circle cx="283" cy="67" r="18"/><circle cx="117" cy="233" r="18"/>
+    <path stroke-width="5" d="M95 45l210 210"/>
+  </g>
+</svg>

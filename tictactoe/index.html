@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tic-Tac-Toe</title>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="../options.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="home" href="../index.html">Home</a>
+
+  <div class="options">
+    <button type="button" id="options-toggle" class="options-toggle" aria-expanded="false" aria-controls="options-panel">
+      Options
+      <span class="chevron" aria-hidden="true"></span>
+    </button>
+
+    <div id="options-panel" class="options-panel" tabindex="-1" hidden>
+      <fieldset class="setting">
+        <legend>Mode</legend>
+        <div class="segmented three">
+          <label class="segment">
+            <input type="radio" name="mode" value="two-player" checked>
+            <span>2 Players</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="mode" value="computer">
+            <span>Computer</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="mode" value="online">
+            <span>Online</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset id="difficulty" class="setting" hidden>
+        <legend>Difficulty</legend>
+        <div class="segmented three">
+          <label class="segment">
+            <input type="radio" name="level" value="easy">
+            <span>Easy</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="level" value="medium" checked>
+            <span>Medium</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="level" value="hard">
+            <span>Hard</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Appearance</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="theme" value="dark">
+            <span>Dark</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="group">
+        <button type="button" id="sound-toggle" class="option-row sound-toggle" role="switch" aria-checked="true">Sound</button>
+      </div>
+
+      <div class="group">
+        <button type="button" id="score-reset" class="option-row score-reset" aria-disabled="true">Reset score</button>
+      </div>
+      <p id="score-announcement" class="visually-hidden" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <main class="game">
+    <header class="masthead">
+      <h1>Tic-Tac-Toe</h1>
+    </header>
+
+    <section class="score-wrap" aria-label="Score">
+      <dl class="score">
+        <div class="score-item">
+          <dt>X</dt>
+          <dd id="score-x">0</dd>
+        </div>
+        <div class="score-item">
+          <dt>Draws</dt>
+          <dd id="score-draws">0</dd>
+        </div>
+        <div class="score-item">
+          <dt>O</dt>
+          <dd id="score-o">0</dd>
+        </div>
+      </dl>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite">X's turn</p>
+
+    <div class="board-wrap">
+      <div id="board" class="board" data-turn="X" role="group" aria-label="Tic-Tac-Toe board">
+        <button type="button" class="cell" data-index="0" aria-label="Row 1, column 1, empty"></button>
+        <button type="button" class="cell" data-index="1" aria-label="Row 1, column 2, empty"></button>
+        <button type="button" class="cell" data-index="2" aria-label="Row 1, column 3, empty"></button>
+        <button type="button" class="cell" data-index="3" aria-label="Row 2, column 1, empty"></button>
+        <button type="button" class="cell" data-index="4" aria-label="Row 2, column 2, empty"></button>
+        <button type="button" class="cell" data-index="5" aria-label="Row 2, column 3, empty"></button>
+        <button type="button" class="cell" data-index="6" aria-label="Row 3, column 1, empty"></button>
+        <button type="button" class="cell" data-index="7" aria-label="Row 3, column 2, empty"></button>
+        <button type="button" class="cell" data-index="8" aria-label="Row 3, column 3, empty"></button>
+      </div>
+
+      <svg id="win-lines" class="win-lines" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <line class="win-line" data-line-index="0" x1="6" y1="16" x2="94" y2="16" pathLength="1"></line>
+        <line class="win-line" data-line-index="1" x1="6" y1="50" x2="94" y2="50" pathLength="1"></line>
+        <line class="win-line" data-line-index="2" x1="6" y1="84" x2="94" y2="84" pathLength="1"></line>
+        <line class="win-line" data-line-index="3" x1="16" y1="6" x2="16" y2="94" pathLength="1"></line>
+        <line class="win-line" data-line-index="4" x1="50" y1="6" x2="50" y2="94" pathLength="1"></line>
+        <line class="win-line" data-line-index="5" x1="84" y1="6" x2="84" y2="94" pathLength="1"></line>
+        <line class="win-line" data-line-index="6" x1="6" y1="6" x2="94" y2="94" pathLength="1"></line>
+        <line class="win-line" data-line-index="7" x1="94" y1="6" x2="6" y2="94" pathLength="1"></line>
+      </svg>
+    </div>
+
+    <button type="button" id="restart" class="restart">New game</button>
+  </main>
+
+  <script src="computer.js"></script>
+  <script src="sound.js"></script>
+  <script src="../menu.js"></script>
+  <script src="score.js"></script>
+  <script src="../friend.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

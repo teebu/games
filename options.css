@@ -1,0 +1,273 @@
+/* Options menu shared by every page. Each page defines the color tokens. */
+.options {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 10;
+}
+
+.options-toggle {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tile);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, transform 100ms ease;
+}
+
+.options-toggle:hover {
+  background: var(--tile-hover);
+}
+
+.options-toggle:active {
+  background: var(--tile-hover);
+  transform: scale(0.95);
+}
+
+.chevron {
+  width: 0.42rem;
+  height: 0.42rem;
+  margin-top: -0.2rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 150ms ease, margin 150ms ease;
+}
+
+.options-toggle[aria-expanded="true"] .chevron {
+  margin-top: 0.2rem;
+  transform: rotate(225deg);
+}
+
+.options-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(18rem, calc(100vw - 1.5rem));
+  max-height: calc(100svh - 5rem);
+  margin: 0;
+  padding: 0.875rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  background: var(--panel);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 16%), 0 2px 8px rgb(0 0 0 / 8%);
+  text-align: left;
+  transform-origin: top right;
+  animation: panel-in 220ms cubic-bezier(0.32, 0.72, 0, 1);
+  -webkit-overflow-scrolling: touch;
+}
+
+.options-panel[hidden] {
+  display: none;
+}
+
+.options-panel:focus {
+  outline: none;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(-4px);
+  }
+}
+
+.setting {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.setting + .setting {
+  margin-top: 0.875rem;
+}
+
+.setting legend {
+  margin: 0 0 0.5rem;
+  padding: 0 0.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--track);
+}
+
+/* The thumb is one element so that it can slide between the two segments. */
+.segmented::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: 8px;
+  background: var(--thumb);
+  box-shadow: 0 3px 8px rgb(0 0 0 / 12%), 0 1px 1px rgb(0 0 0 / 8%);
+  transition: transform 280ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.segmented:has(.segment:last-child input:checked)::before {
+  transform: translateX(100%);
+}
+
+.segmented.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.segmented.three::before {
+  width: calc((100% - 4px) / 3);
+}
+
+.segmented.three:has(.segment:nth-child(2) input:checked)::before {
+  transform: translateX(100%);
+}
+
+.segmented.three:has(.segment:last-child input:checked)::before {
+  transform: translateX(200%);
+}
+
+.segment {
+  position: relative;
+  min-width: 0;
+  display: flex;
+}
+
+/* Reaches past the 36px visual so the target stays 44px tall. */
+.segment input {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: calc(100% + 8px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment span {
+  position: relative;
+  width: 100%;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.5rem;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.segment input:checked + span {
+  font-weight: 600;
+}
+
+.segment input:focus-visible + span {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.group {
+  margin-top: 0.875rem;
+  border-radius: 12px;
+  background: var(--group);
+}
+
+.option-row {
+  position: relative;
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 0.875rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.option-row:active:not([aria-disabled="true"]) {
+  background: var(--track);
+}
+
+.score-reset {
+  justify-content: center;
+  color: var(--destructive);
+}
+
+.score-reset[aria-disabled="true"] {
+  color: var(--muted);
+  cursor: default;
+}
+
+.home:focus-visible,
+.option-row:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.options-toggle:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .options *,
+  .options *::before {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+
+  .options-toggle:active {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .options-panel {
+    background: var(--panel-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .segment input:checked + span {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

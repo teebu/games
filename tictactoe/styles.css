@@ -1,0 +1,417 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--page);
+}
+
+body {
+  position: relative;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 4.5rem 1rem 1.5rem;
+  background: var(--page);
+  color: var(--ink);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.game {
+  width: min(100%, 36rem);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+}
+
+.masthead {
+  margin: 0 0 1.5rem;
+}
+
+/* Highlights whose turn it is, then who won. */
+.game:has(.board[data-turn="X"]:not(.draw)) .score-item:nth-child(1),
+.game:has(.board.draw) .score-item:nth-child(2),
+.game:has(.board[data-turn="O"]:not(.draw)) .score-item:nth-child(3) {
+  background: var(--tile);
+}
+
+.game:has(.board[data-turn="X"]:not(.draw)) .score-item:nth-child(1) dt,
+.game:has(.board.draw) .score-item:nth-child(2) dt,
+.game:has(.board[data-turn="O"]:not(.draw)) .score-item:nth-child(3) dt {
+  color: var(--ink);
+}
+
+/* Optical centring: the stem makes a lone 4 look right of its label. */
+.score dd[data-value="4"] {
+  translate: -0.03em 0;
+}
+
+.board-wrap {
+  position: relative;
+  width: min(100%, 25rem, max(16rem, 100svh - 26rem));
+  aspect-ratio: 1 / 1;
+  margin: 0 auto 1.75rem;
+  container-type: inline-size;
+}
+
+.board {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 2cqw;
+}
+
+.cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4cqw;
+  background: var(--tile);
+  color: var(--ink);
+  font-size: 0;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color 150ms ease, color 150ms ease,
+    transform 150ms ease;
+}
+
+.cell:hover:not(:disabled):not([data-mark]) {
+  background: var(--tile-hover);
+}
+
+.cell:active:not(:disabled):not([data-mark]) {
+  background: var(--tile-hover);
+  transform: scale(0.95);
+}
+
+.cell:disabled,
+.cell[data-mark] {
+  cursor: default;
+}
+
+.cell::before,
+.cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.cell[data-mark]::before,
+.cell[data-mark]::after {
+  animation: mark-in 320ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+.cell[data-mark="O"]::before {
+  width: 15cqw;
+  height: 15cqw;
+  border: 2.4cqw solid currentColor;
+  border-radius: 50%;
+  opacity: 1;
+}
+
+.cell[data-mark="X"]::before,
+.cell[data-mark="X"]::after {
+  width: 18cqw;
+  height: 2.4cqw;
+  border-radius: 99px;
+  background: currentColor;
+  opacity: 1;
+}
+
+.cell[data-mark="X"]::before {
+  transform: rotate(45deg);
+}
+
+.cell[data-mark="X"]::after {
+  transform: rotate(-45deg);
+}
+
+.board.finished:not(.draw) .cell[data-mark]:not(.winning),
+.board.draw .cell[data-mark] {
+  color: var(--mark-dim);
+}
+
+.win-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.win-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: stroke-dashoffset 300ms ease-out, opacity 0ms linear 300ms;
+}
+
+.win-line.active {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset 300ms ease-out, opacity 0ms;
+}
+
+/* Quiet while a game is running, so it turns primary when it is the next step. */
+.game:has(.board:not(.finished)) .restart {
+  background: var(--tile);
+  color: var(--link);
+}
+
+.game:has(.board:not(.finished)) .restart:hover {
+  background: var(--tile-hover);
+}
+
+.sound-toggle::after,
+.sound-toggle::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  border-radius: 999px;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: background-color 200ms ease, right 250ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.sound-toggle::after {
+  right: 0.75rem;
+  width: 51px;
+  height: 31px;
+  background: var(--switch-off);
+}
+
+.sound-toggle::before {
+  z-index: 1;
+  right: calc(0.75rem + 22px);
+  width: 27px;
+  height: 27px;
+  background: #ffffff;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 15%), 0 1px 1px rgb(0 0 0 / 16%);
+}
+
+.sound-toggle[aria-checked="true"]::after {
+  background: var(--switch-on);
+}
+
+.sound-toggle[aria-checked="true"]::before {
+  right: calc(0.75rem + 2px);
+}
+
+.options-toggle:focus-visible,
+.option-row:focus-visible,
+.restart:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.cell:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: -3px;
+}
+
+@media (max-width: 30rem) {
+  body {
+    padding: 4rem 1rem 0.75rem;
+  }
+
+  .masthead {
+    margin-bottom: 0.5rem;
+  }
+
+  .score-wrap {
+    margin-bottom: 0.25rem;
+  }
+
+  .score dd {
+    font-size: 2rem;
+  }
+
+  .status {
+    margin-bottom: 0.5rem;
+  }
+
+  .status.finished {
+    font-size: 1.3125rem;
+  }
+
+  .board-wrap {
+    width: min(100%, 25rem, max(14rem, 100svh - 19rem));
+    margin-bottom: 1rem;
+  }
+}
+
+@media (max-height: 520px) and (min-width: 560px) {
+  body {
+    padding: 1rem 1rem 1rem 6.5rem;
+  }
+
+  .game {
+    width: min(100%, 60rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    align-items: center;
+    column-gap: 24px;
+    row-gap: 12px;
+  }
+
+  .masthead,
+  .score-wrap,
+  .status,
+  .restart {
+    grid-column: 2;
+    transform: translateY(12px);
+  }
+
+  .masthead {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 2.75rem;
+  }
+
+  .score-wrap {
+    margin: 0;
+  }
+
+  .score {
+    width: min(100%, 17rem);
+  }
+
+  .score dd {
+    font-size: 2.125rem;
+  }
+
+  .status {
+    margin: 0;
+  }
+
+  .board-wrap {
+    width: min(100%, calc(100svh - 2rem), 50vw);
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    justify-self: end;
+    margin: 0;
+  }
+
+  .restart {
+    justify-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+
+  .restart:active,
+  .options-toggle:active,
+  .home:active,
+  .cell:active:not(:disabled):not([data-mark]) {
+    transform: none;
+  }
+
+  .win-line,
+  .win-line.active {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .options-panel {
+    background: var(--panel-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .game:has(.board[data-turn="X"]:not(.draw)) .score-item:nth-child(1),
+  .game:has(.board.draw) .score-item:nth-child(2),
+  .game:has(.board[data-turn="O"]:not(.draw)) .score-item:nth-child(3) {
+    outline: 2px solid Highlight;
+  }
+
+  .cell[data-mark="O"]::before {
+    border-color: CanvasText;
+  }
+
+  .cell {
+    border-color: ButtonText;
+  }
+
+  .win-line.active {
+    stroke: Highlight;
+  }
+
+  .cell[data-mark="X"]::before,
+  .cell[data-mark="X"]::after {
+    background: CanvasText;
+  }
+
+  .sound-toggle::before {
+    background: Canvas;
+  }
+
+  .segment input:checked + span {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .sound-toggle[aria-checked="true"]::after {
+    background: Highlight;
+  }
+
+  .sound-toggle[aria-checked="false"]::after {
+    background: GrayText;
+  }
+}
+
+/* Keep the space, so the board does not jump when the button is withheld. */
+.game .restart[hidden] {
+  display: inline-block;
+  visibility: hidden;
+}

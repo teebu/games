@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Battleship</title>
+  <link rel="stylesheet" href="../shared.css">
+  <link rel="stylesheet" href="../options.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../theme.js"></script>
+</head>
+<body>
+  <a class="home" href="../index.html">Home</a>
+
+  <div class="options">
+    <button type="button" id="options-toggle" class="options-toggle" aria-expanded="false" aria-controls="options-panel">
+      Options
+      <span class="chevron" aria-hidden="true"></span>
+    </button>
+
+    <div id="options-panel" class="options-panel" tabindex="-1" hidden>
+      <fieldset class="setting">
+        <legend>Mode</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="mode" value="computer" checked>
+            <span>Computer</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="mode" value="online">
+            <span>Online</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset id="difficulty" class="setting">
+        <legend>Difficulty</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="level" value="easy">
+            <span>Easy</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="level" value="hard" checked>
+            <span>Hard</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting">
+        <legend>Appearance</legend>
+        <div class="segmented">
+          <label class="segment">
+            <input type="radio" name="theme" value="light">
+            <span>Light</span>
+          </label>
+          <label class="segment">
+            <input type="radio" name="theme" value="dark">
+            <span>Dark</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="group">
+        <button type="button" id="score-reset" class="option-row score-reset" aria-disabled="true">Reset score</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="game">
+    <header class="masthead">
+      <h1>Battleship</h1>
+    </header>
+
+    <section class="score-wrap" aria-label="Score">
+      <dl class="score">
+        <div class="score-item">
+          <dt>You</dt>
+          <dd id="score-you">0</dd>
+        </div>
+        <div class="score-item">
+          <dt id="opponent">Computer</dt>
+          <dd id="score-computer">0</dd>
+        </div>
+      </dl>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <div class="waters">
+      <section class="enemy">
+        <h2>Enemy waters</h2>
+        <div id="enemy-board" class="sea" role="group" aria-label="Enemy waters"></div>
+      </section>
+      <section>
+        <h2>Your fleet</h2>
+        <div id="own-board" class="sea own" role="group" aria-label="Your fleet"></div>
+      </section>
+      <section class="dock">
+        <h2>Ships</h2>
+        <div id="tray" class="tray"></div>
+      </section>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="shuffle" class="restart secondary">Place randomly</button>
+      <button type="button" id="start" class="restart">Start</button>
+      <button type="button" id="restart" class="restart">New game</button>
+    </div>
+  </main>
+
+  <script src="../menu.js"></script>
+  <script src="logic.js"></script>
+  <script src="../friend.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

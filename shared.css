@@ -1,0 +1,453 @@
+/* Type and color shared by every page. */
+/* Inter 4.1, SIL Open Font License: see tictactoe/fonts/LICENSE.txt */
+@font-face {
+  font-family: "Inter";
+  src: url("tictactoe/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Apple devices keep San Francisco; everywhere else gets the bundled Inter. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Inter", system-ui,
+    "Segoe UI", Roboto, sans-serif;
+
+  --page: #ffffff;
+  --tile: #f5f5f7;
+  --tile-hover: #e8e8ed;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --mark-dim: #86868b;
+  --line: #d2d2d7;
+  --link: #0066cc;
+  --panel: rgb(250 250 252 / 86%);
+  --panel-solid: #fafafc;
+  --group: #ffffff;
+  --track: rgb(118 118 128 / 12%);
+  --thumb: #ffffff;
+  --hairline: rgb(0 0 0 / 8%);
+  --switch-on: #34c759;
+  --switch-off: rgb(120 120 128 / 32%);
+  --destructive: #d70015;
+
+  --accent: #0066cc;
+  --accent-hover: #005bb8;
+  --accent-pressed: #004f9f;
+  --on-accent: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #000000;
+  --tile: #1d1d1f;
+  --tile-hover: #2c2c2e;
+  --ink: #f5f5f7;
+  --muted: #a1a1a6;
+  --mark-dim: #6e6e73;
+  --line: #424245;
+  --link: #2997ff;
+  --panel: rgb(36 36 38 / 84%);
+  --panel-solid: #242426;
+  --group: rgb(118 118 128 / 18%);
+  --track: rgb(118 118 128 / 24%);
+  --thumb: #636366;
+  --hairline: rgb(255 255 255 / 12%);
+  --switch-on: #30d158;
+  --destructive: #ff6961;
+
+  --accent: #0066cc;
+  --accent-hover: #005bb8;
+  --accent-pressed: #004f9f;
+  --on-accent: #ffffff;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2.5rem, 11vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.07;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.home {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: var(--tile);
+  color: var(--link);
+  font-size: 0.9375rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, transform 100ms ease;
+}
+
+.home:hover {
+  background: var(--tile-hover);
+}
+
+.home:active {
+  transform: scale(0.95);
+}
+
+.score-wrap {
+  margin: 0 0 0.75rem;
+}
+
+.score {
+  width: min(100%, 18rem);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+}
+
+.score-item {
+  min-width: 0;
+  padding: 0.4rem 0 0.3rem;
+  border-radius: 16px;
+  transition: background-color 250ms ease;
+}
+
+.score dt {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.score dd {
+  margin: 0.15rem 0 0;
+  font-size: 2.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  /* No tracking: it trails the last digit and pushes it off centre. */
+  letter-spacing: 0;
+  line-height: 1.1;
+}
+
+.status {
+  min-height: 2rem;
+  margin: 0 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  transition: color 150ms ease, font-size 150ms ease;
+}
+
+.status.finished {
+  color: var(--ink);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.restart {
+  align-self: center;
+  min-height: 48px;
+  padding: 0 1.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 150ms ease, transform 100ms ease;
+}
+
+.restart:hover {
+  background: var(--accent-hover);
+}
+
+.restart:active {
+  background: var(--accent-pressed);
+  transform: scale(0.95);
+}
+
+.home:focus-visible,
+.restart:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status,
+  .restart,
+  .home {
+    transition-duration: 0s !important;
+  }
+
+  .restart:active,
+  .home:active {
+    transform: none;
+  }
+}
+
+/* A sheet over the game. Home and Options stay usable above it. */
+.friend {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5rem 1rem 1rem;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--page) 55%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.friend-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: min(100%, 22rem);
+  margin: auto;
+  padding: 1.75rem 1.5rem 0.75rem;
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  background: var(--panel-solid);
+  text-align: center;
+  animation: friend-in 260ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.friend-card:focus {
+  outline: none;
+}
+
+@keyframes friend-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.friend-title {
+  margin: 0;
+  font-size: 1.3125rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.friend-note {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.friend-note:empty {
+  display: none;
+}
+
+.friend-code {
+  margin: 1.25rem 0 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  user-select: all;
+}
+
+.friend-card > .restart {
+  align-self: stretch;
+  margin-top: 1.25rem;
+}
+
+.friend-join {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.friend-join input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.0625rem;
+}
+
+.friend-join input:focus-visible,
+.friend-cancel:focus-visible {
+  outline: 3px solid var(--link);
+}
+
+.friend .friend-quiet {
+  background: var(--tile);
+  color: var(--link);
+}
+
+.friend-cancel {
+  min-height: 44px;
+  margin-top: 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+
+.friend[hidden],
+.friend [hidden] {
+  display: none;
+}
+
+.home {
+  z-index: 6;
+}
+
+.friend-clock {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  z-index: 4;
+  min-height: 44px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  background: var(--tile);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.friend-clock[hidden] {
+  display: none;
+}
+
+.friend-clock.urgent {
+  color: var(--destructive);
+}
+
+.friend .restart:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .friend-card {
+    animation: none;
+  }
+}
+
+.friend-clock span:empty {
+  display: none;
+}
+
+.friend-clock small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.friend-clock.urgent {
+  color: var(--destructive);
+}
+
+.friend-clock.trouble small {
+  color: var(--destructive);
+}
+
+.friend-people {
+  margin: 1.25rem 0 0;
+  border-radius: 12px;
+  background: var(--tile);
+  text-align: left;
+}
+
+.friend-people div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.friend-people div + div {
+  border-top: 1px solid var(--hairline);
+}
+
+.friend-people dt {
+  font-weight: 600;
+}
+
+.friend-people dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+.friend-people dd.done::before {
+  content: "✓ ";
+  color: var(--link);
+}
+
+/* No room between Home and Options on a phone, so the status floats below.
+   The space is always reserved on game pages, so nothing shifts later. */
+@media (max-width: 34rem) {
+  .friend-clock {
+    position: fixed;
+    top: auto;
+    bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    min-width: 12rem;
+    border: 1px solid var(--hairline);
+  }
+
+  html body:has(.friend-clock) {
+    padding-bottom: 5rem;
+  }
+}
