@@ -4,6 +4,7 @@ const path = require("path");
 
 const FILES = [
   "index.html", "shared.css", "options.css", "theme.js", "menu.js", "friend.js", "sound.js",
+  "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
   "tictactoe/index.html", "tictactoe/styles.css", "tictactoe/thumbnail.svg",
   "tictactoe/computer.js", "tictactoe/score.js", "tictactoe/game.js",
   "tictactoe/fonts/InterVariable.woff2", "tictactoe/fonts/LICENSE.txt",
