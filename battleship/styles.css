@@ -227,17 +227,22 @@ body.dragging * {
   outline: 3px solid var(--link);
 }
 
-/* A square slot fits the ship either way round, so turning moves nothing else. */
+/* The slot is as wide as the ship is long, so turning never shifts a neighbour
+   sideways. It only grows taller while a ship points down. */
 .hull {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   width: calc(var(--length) * 1.4rem);
-  height: calc(var(--length) * 1.4rem);
+  height: 1.4rem;
 }
 
+/* Top-aligned either way round, so every ship starts on the same line. */
 .piece.down .hull {
+  height: calc(var(--length) * 1.4rem);
   flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
 }
 
 .hull i {
