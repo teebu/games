@@ -8,7 +8,9 @@ const FILES = [
   "tictactoe/computer.js", "tictactoe/score.js", "tictactoe/game.js",
   "tictactoe/fonts/InterVariable.woff2", "tictactoe/fonts/LICENSE.txt",
   "battleship/index.html", "battleship/styles.css", "battleship/thumbnail.svg",
-  "battleship/logic.js", "battleship/game.js"
+  "battleship/logic.js", "battleship/game.js",
+  "minefield/index.html", "minefield/styles.css", "minefield/thumbnail.svg",
+  "minefield/logic.js", "minefield/game.js"
 ];
 
 const root = path.join(__dirname, "..");
