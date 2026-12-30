@@ -97,7 +97,7 @@ function loadGame(options) {
         return board.indexOf("");
       }
     },
-    TicTacToeSound: {
+    GameSound: {
       createSoundEngine: function () {
         return {
           play: function (name) {

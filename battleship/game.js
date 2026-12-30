@@ -19,6 +19,8 @@
   var down = {}; // ship name -> pointing down instead of across
   var selected = null; // ship a keyboard user has picked in the tray
   var drag = null;
+  var sound = window.GameSound.createSoundEngine(window);
+  var soundToggle = document.getElementById("sound-toggle");
   var online = false;
   var friend, isHost, friendReady, rematches;
   var reported = 0;
@@ -91,6 +93,13 @@
     });
   }
 
+  // One sound a shot; the last one is left to the win or loss tune.
+  function shotSound(hit, sunk) {
+    if (!over) {
+      sound.play(sunk ? "sunk" : hit ? "hit" : "miss");
+    }
+  }
+
   function placed(name) {
     return ownShips.filter(function (ship) { return ship.name === name; })[0];
   }
@@ -157,6 +166,7 @@
     var ship = placed(name);
     if (!ship) {
       down[name] = !down[name];
+      sound.play("move");
       render();
       return;
     }
@@ -175,6 +185,7 @@
     }
     down[name] = vertical;
     ship.cells = cells;
+    sound.play("move");
     render();
   }
 
@@ -262,6 +273,7 @@
     var spot = cancelled ? null : landing(event.clientX, event.clientY);
     if (spot && spot.fits) {
       ownShips.push({ name: drag.name, cells: spot.cells });
+      sound.play("move");
     } else if (drag.origin) {
       ownShips.push(drag.origin);
     }
@@ -295,6 +307,7 @@
       return;
     }
     ownShips.push({ name: name, cells: cells });
+    sound.play("move");
     selected = null;
     render();
   }
@@ -364,6 +377,7 @@
     status.textContent = winner === "you" ? "You win"
       : online ? "Your friend wins" : "Computer wins";
     status.classList.add("finished");
+    sound.play(winner === "you" ? "win" : "lose");
   }
 
   function computerTurn() {
@@ -375,6 +389,7 @@
     if (logic.allSunk(ownShips, ownShots)) {
       finish("computer");
     }
+    shotSound(result.hit, result.sunk);
     render();
   }
 
@@ -418,6 +433,7 @@
     if (lost) {
       finish("computer");
     }
+    shotSound(result.hit, result.sunk);
     render();
   }
 
@@ -435,6 +451,7 @@
     if (message.over) {
       finish("you");
     }
+    shotSound(message.hit, sunk);
     render();
   }
 
@@ -493,6 +510,7 @@
       busy = true;
       timer = window.setTimeout(computerTurn, DELAY);
     }
+    shotSound(result.hit, result.sunk);
     render();
   }
 
@@ -577,7 +595,13 @@
       down[ship.name] = ship.cells[1] - ship.cells[0] === SIZE;
     });
     endDrag();
+    sound.play("move");
     render();
+  });
+  soundToggle.addEventListener("click", function () {
+    var muted = !sound.isMuted();
+    sound.setMuted(muted);
+    soundToggle.setAttribute("aria-checked", muted ? "false" : "true");
   });
   reset.addEventListener("click", function () {
     score = { you: 0, computer: 0 };

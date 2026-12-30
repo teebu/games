@@ -64,7 +64,7 @@ new page or asset to that list.
 
 - `index.html` - home page
 - `tictactoe/`, `battleship/` - the games and their tests
-- `shared.css`, `options.css`, `theme.js`, `menu.js`, `friend.js` - shared by the pages
+- `shared.css`, `options.css`, `theme.js`, `menu.js`, `friend.js`, `sound.js` - shared by the pages
 - `server/` - Worker, game rules for online play, and build script
 
 ## Credits

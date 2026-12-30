@@ -4,15 +4,41 @@
   if (typeof module === "object" && module.exports) {
     module.exports = factory();
   } else {
-    root.TicTacToeSound = factory();
+    root.GameSound = factory();
   }
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
   var MASTER_VOLUME = 0.9;
   var MAX_QUEUE_DELAY = 0.15;
-  var PRIORITY_CUES = { win: true, draw: true };
+  var PRIORITY_CUES = { win: true, draw: true, lose: true, sunk: true };
   var CUES = {
+    miss: {
+      notes: [
+        { frequency: 220, offset: 0, duration: 0.1, type: "sine", volume: 0.16 },
+        { frequency: 165, offset: 0.06, duration: 0.14, type: "sine", volume: 0.1 }
+      ]
+    },
+    hit: {
+      notes: [
+        { frequency: 196, offset: 0, duration: 0.1, type: "square", volume: 0.12 },
+        { frequency: 130.81, offset: 0.05, duration: 0.16, type: "square", volume: 0.1 }
+      ]
+    },
+    sunk: {
+      notes: [
+        { frequency: 196, offset: 0, duration: 0.12, type: "sawtooth", volume: 0.12 },
+        { frequency: 146.83, offset: 0.1, duration: 0.14, type: "sawtooth", volume: 0.12 },
+        { frequency: 98, offset: 0.22, duration: 0.3, type: "sawtooth", volume: 0.14 }
+      ]
+    },
+    lose: {
+      notes: [
+        { frequency: 392, offset: 0, duration: 0.16, type: "triangle", volume: 0.16 },
+        { frequency: 329.63, offset: 0.12, duration: 0.16, type: "triangle", volume: 0.16 },
+        { frequency: 261.63, offset: 0.24, duration: 0.26, type: "triangle", volume: 0.18 }
+      ]
+    },
     move: {
       notes: [
         { frequency: 440, offset: 0, duration: 0.08, type: "sine", volume: 0.2 }
@@ -111,7 +137,7 @@
         consoleObject = console;
       }
       if (consoleObject && typeof consoleObject.warn === "function") {
-        consoleObject.warn("TicTacToeSound: " + message, error);
+        consoleObject.warn("GameSound: " + message, error);
       }
     }
 
