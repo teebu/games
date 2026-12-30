@@ -38,6 +38,11 @@ npm test
 
 The tests use Node's built-in test runner and need no install.
 
+## Contributing
+
+`main` is protected. Make a branch, open a pull request, and merge once the
+**test** check passes.
+
 ## Deploy
 
 The site runs on Cloudflare Workers, with one Durable Object per online game.
