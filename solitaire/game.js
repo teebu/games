@@ -865,6 +865,10 @@
     newGame();
     slots.stock.focus({ preventScroll: true });
   });
+  document.getElementById("result-close").addEventListener("click", function () {
+    result.hidden = true;
+    document.getElementById("restart").focus({ preventScroll: true });
+  });
   undoButton.addEventListener("click", undo);
   finishButton.addEventListener("click", autoFinish);
   function mute(muted) {

@@ -72,13 +72,6 @@
 
         <div class="well-wrap">
           <div id="well" class="well" role="img" aria-label="Well, 10 wide and 20 tall"><canvas></canvas></div>
-          <div id="cover" class="cover">
-            <p id="cover-title" class="cover-title">Ready?</p>
-            <p id="cover-note" class="cover-note">Clear rows. Don’t reach the top.</p>
-            <button type="button" id="cover-button" class="restart">Play</button>
-            <button type="button" id="cover-cancel" class="restart secondary" hidden>Keep playing</button>
-            <p class="keys">← → move<br>↑ turn · ↓ down<br>Space drop · C hold</p>
-          </div>
         </div>
 
         <div class="side">
@@ -101,6 +94,17 @@
       <button type="button" data-action="rotate" aria-label="Rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.4-5.3M17 2.5V7h-4.5"/></svg></button>
       <button type="button" data-action="soft" aria-label="Soft drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
       <button type="button" data-action="hard" aria-label="Hard drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l6 6 6-6M6 10l6 6 6-6M5 20h14"/></svg></button>
+    </div>
+
+    <div id="cover" class="cover sheet">
+      <div class="sheet-card">
+        <h2 id="cover-title">Ready?</h2>
+        <p id="cover-note" class="cover-note">Clear rows. Don’t reach the top.</p>
+        <button type="button" id="cover-button" class="restart">Play</button>
+        <button type="button" id="cover-cancel" class="restart secondary" hidden>Keep playing</button>
+        <button type="button" id="cover-close" class="sheet-close" hidden>Close</button>
+        <p class="keys">← → move<br>↑ turn · ↓ down<br>Space drop · C hold</p>
+      </div>
     </div>
 
     <p id="status" class="visually-hidden" role="status" aria-live="polite"></p>

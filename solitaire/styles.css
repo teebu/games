@@ -252,43 +252,6 @@ input {
   outline-offset: 1px;
 }
 
-.result {
-  position: absolute;
-  top: 40%;
-  left: 50%;
-  z-index: 400;
-  width: min(100%, 18rem);
-  padding: 1.25rem;
-  border: 1px solid var(--hairline);
-  border-radius: 20px;
-  background: var(--page);
-  box-shadow: 0 18px 50px rgb(0 0 0 / 16%);
-  transform: translate(-50%, 0);
-  animation: result-in 320ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.result[hidden] {
-  display: none;
-}
-
-.result h2 {
-  margin: 0;
-  font-size: 1.75rem;
-  letter-spacing: -0.02em;
-}
-
-.result p {
-  margin: 0.5rem 0 1rem;
-  color: var(--muted);
-}
-
-@keyframes result-in {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 0) scale(0.92);
-  }
-}
-
 .actions {
   display: flex;
   justify-content: center;
@@ -412,14 +375,6 @@ input {
   }
 }
 
-@media (prefers-reduced-transparency: reduce) {
-  .result {
-    background: var(--panel-solid);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
 @media (forced-colors: active) {
   .card,
   .slot {
@@ -429,9 +384,4 @@ input {
   .card.selected {
     border: 3px solid Highlight;
   }
-}
-
-/* The cards blur behind the winner's card, as behind other pop-ups. */
-.stage:has(#result:not([hidden])) .table {
-  filter: blur(8px);
 }

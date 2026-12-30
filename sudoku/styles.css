@@ -190,48 +190,6 @@ input {
   font-weight: 600;
 }
 
-.done {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: 14px;
-  background: var(--panel);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
-  animation: done-in 360ms var(--spring);
-}
-
-.done[hidden] {
-  display: none;
-}
-
-@keyframes done-in {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-}
-
-.done p {
-  margin: 0;
-}
-
-.done-title {
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
-
-.done .done-note {
-  margin: 0.25rem 0 1.25rem;
-  color: var(--muted);
-  font-size: 1.0625rem;
-  font-variant-numeric: tabular-nums;
-}
-
 .tools,
 .pad {
   display: grid;

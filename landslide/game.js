@@ -265,6 +265,10 @@
     byId("cover-note").textContent = note;
     coverButton.textContent = button;
     cancelButton.hidden = !asking;
+    byId("cover-close").hidden = phase !== "over";
+    cover.classList.toggle("ending", phase === "over");
+    // The keys are for reading before the first game, not after it.
+    cover.querySelector(".keys").hidden = true;
     cover.hidden = false;
   }
 
@@ -670,6 +674,9 @@
     if (phase === "paused" && !asking) { resume(); } else { newGame(); }
   });
   cancelButton.addEventListener("click", resume);
+  byId("cover-close").addEventListener("click", function () {
+    cover.hidden = true;
+  });
   pauseButton.addEventListener("click", function () {
     if (phase === "paused") { resume(); } else { pause(); }
   });

@@ -81,10 +81,13 @@
 
     <div class="stage">
       <div id="board" class="board" role="grid" aria-label="Sudoku"></div>
-      <div id="done" class="done" hidden>
-        <p class="done-title">Solved</p>
-        <p id="done-note" class="done-note"></p>
-        <button type="button" id="again" class="restart">Play again</button>
+      <div id="done" class="done sheet ending" hidden>
+        <div class="sheet-card">
+          <h2>Solved</h2>
+          <p id="done-note" class="done-note"></p>
+          <button type="button" id="again" class="restart">Play again</button>
+          <button type="button" id="done-close" class="sheet-close">Close</button>
+        </div>
       </div>
     </div>
 
