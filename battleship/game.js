@@ -124,6 +124,7 @@
     paint(ownBoard, ownShips, ownShots, true, setup);
     shuffle.hidden = start.hidden = !setup;
     start.disabled = ownShips.length < logic.FLEET.length;
+    start.closest(".game").classList.toggle("fleet-ready", setup && !start.disabled);
     start.textContent = online ? "Done" : "Start";
     Array.prototype.forEach.call(tray.children, function (item) {
       var name = item.dataset.ship;
