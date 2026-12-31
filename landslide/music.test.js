@@ -57,3 +57,24 @@ test("it plays when asked and falls silent when stopped", () => {
 test("a browser without audio is left alone", () => {
   assert.doesNotThrow(() => music.create({ clearInterval() {} }).set(true, 1, false));
 });
+
+test("the volume can be set before and during the tune", () => {
+  const host = fakeHost();
+  const gains = [];
+  const Real = host.AudioContext;
+  host.AudioContext = function () {
+    Real.call(this);
+    const make = this.createGain;
+    this.createGain = () => {
+      const node = make();
+      gains.push(node);
+      return node;
+    };
+  };
+  const player = music.create(host);
+  player.setVolume(0.5);
+  player.set(true, 1, false);
+  assert.equal(gains[0].gain.value, 0.5);
+  player.setVolume(0);
+  assert.equal(gains[0].gain.value, 0);
+});

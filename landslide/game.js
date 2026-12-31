@@ -6,12 +6,17 @@
   var BEST_KEY = "landslide.best.2";
   var MUTE_KEY = "landslide.muted";
   var MUSIC_KEY = "landslide.music";
+  var VOLUME_KEY = "landslide.music.volume";
   var DANGER_ROWS = 14; // a stack this tall hurries the music
   var SHIFT_DELAY = 170; // held left or right: wait, then run
   var SHIFT_EVERY = 50;
   var DROP_EVERY = 50;
-  var LOCK_DELAY = 500;
-  var EFFECT = 140; // how long a flash or drop streak lasts
+  var STREAK = 140; // how long each effect lasts
+  var SWEEP = 260; // full rows go, left to right
+  var CLEAR = 380; // the stack has come down, and play goes on
+  var BLINK = 270; // four rows blink twice before they go
+  var SPARKS = 500; // and then burst
+  var SHIMMER = 380; // light crosses a piece that has set
 
   function byId(id) {
     return document.getElementById(id);
@@ -39,9 +44,16 @@
   var phase = "ready";
   var fallTimer = 0;
   var lockTimer = 0;
-  var effect = null; // the flash or streak just set off
+  var effect = null; // what the last piece to set left behind
+  var popup = null; // the bonus being shown
+  var clearTimer = 0; // set while rows clear and play waits
   var frame = 0;
   var bestBefore = 0;
+  var beaten = false; // the old best has been passed, and said so
+  var topCombo = 0; // most clears in a row this game
+  var fours = 0;
+  var shown = 0; // the score on screen, which runs up to the real one
+  var counting = 0;
   var asking = false; // whether to throw this game away
 
   function read(key) {
@@ -62,6 +74,12 @@
 
   var best = Math.max(0, Number(read(BEST_KEY)) || 0);
   var musicOn = read(MUSIC_KEY) !== "off";
+
+  var saved = read(VOLUME_KEY);
+  var volume = saved === null ? 100 : Math.max(0, Math.min(100, Number(saved) || 0));
+  var volumeSlider = byId("music-volume");
+  var sampling = 0; // the taste of the music heard while setting its volume
+  music.setVolume(volume / 100);
 
   function score() {
     var top = state ? state.board.findIndex(Boolean) : -1;
@@ -112,10 +130,27 @@
     return window.getComputedStyle(document.documentElement).getPropertyValue("--" + kind).trim();
   }
 
-  // A flat, hard-edged square, so the colour shows exactly as it is.
+  // A rounded tile, lit from above: a bright top edge and a shaded foot.
   function block(context, x, y, size, fill) {
+    function tile(top, height) {
+      context.beginPath();
+      if (context.roundRect) {
+        context.roundRect(x + 0.5, top, size - 1, height, size * 0.18);
+      } else {
+        context.rect(x + 0.5, top, size - 1, height);
+      }
+      context.fill();
+    }
+    var alpha = context.globalAlpha;
     context.fillStyle = fill;
-    context.fillRect(x + 0.5, y + 0.5, size - 1, size - 1);
+    tile(y + 0.5, size - 1);
+    context.fillStyle = "#000000";
+    context.globalAlpha = alpha * 0.18;
+    tile(y + size * 0.72, size * 0.28 - 0.5);
+    context.fillStyle = "#ffffff";
+    context.globalAlpha = alpha * 0.32;
+    tile(y + 0.5, size * 0.24);
+    context.globalAlpha = alpha;
   }
 
   function draw() {
@@ -141,12 +176,12 @@
       return;
     }
 
-    var passed = effect ? (window.performance.now() - effect.at) / EFFECT : 1;
-    if (passed >= 1) {
+    var age = effect ? window.performance.now() - effect.at : 0;
+    if (effect && age >= Math.max(effect.wait + CLEAR, effect.rows.length ? effect.wait + SPARKS : 0, SHIMMER)) {
       effect = null;
     }
-    if (effect && effect.streak) {
-      context.globalAlpha = 0.3 * (1 - passed);
+    if (effect && effect.streak && age < STREAK) {
+      context.globalAlpha = 0.3 * (1 - age / STREAK);
       context.fillStyle = colour(effect.kind);
       effect.streak.forEach(function (s) {
         context.fillRect(left + s.column * size + 1, top + (s.from - logic.HIDDEN) * size,
@@ -155,13 +190,60 @@
       context.globalAlpha = 1;
     }
 
+    // While rows clear, the stack above hangs for a moment, then drops,
+    // gathering speed. The rules have already moved on; only the picture waits.
+    // Time since the rows began to go, which four rows put off to blink.
+    var going = effect ? age - effect.wait : 0;
+    var clearing = effect && effect.rows.length && going < CLEAR;
+    var fallen = clearing ? Math.pow(Math.max(0, (going - SWEEP) / (CLEAR - SWEEP)), 2) : 1;
+    function raise(row) {
+      return clearing ? (effect.lift[row] || 0) * (1 - fallen) * size : 0;
+    }
+
     state.board.forEach(function (kind, at) {
-      if (kind && y(at) >= top) {
-        block(context, x(at), y(at), size, colour(kind));
+      var high = y(at) - raise(Math.floor(at / columns));
+      if (kind && high >= top) {
+        block(context, x(at), high, size, colour(kind));
       }
     });
 
-    var piece = state.piece;
+    // The full rows turn white and shrink away, one column after another.
+    if (clearing && going < SWEEP) {
+      effect.rows.forEach(function (row) {
+        for (var column = 0; column < columns; column += 1) {
+          // Where this square is in its own part of the sweep, from 0 to 1.
+          // Before its turn comes, a blinking row is lit for half of each beat.
+          var turn = (going / SWEEP - 0.65 * column / columns) / 0.35;
+          var lit = going < 0 && Math.floor(age / (BLINK / 4)) % 2 === 0;
+          var side = size * (1 - Math.min(1, Math.max(0, turn - 0.3) / 0.7));
+          var at = row * columns + column;
+          var inset = (size - side) / 2;
+          if (side > 1) {
+            block(context, x(at) + inset, y(at) + inset, side, colour(effect.before[at]));
+            context.globalAlpha = lit ? 0.85 : 0.8 * Math.min(1, Math.max(0, turn / 0.3));
+            block(context, x(at) + inset, y(at) + inset, side, "#ffffff");
+            context.globalAlpha = 1;
+          }
+        }
+      });
+    }
+
+    // A band of light runs across the piece that has just set.
+    if (effect && age < SHIMMER) {
+      context.fillStyle = "#ffffff";
+      effect.placed.forEach(function (cell) {
+        var lead = cell.across * 0.12;
+        var lit = Math.min(1, Math.max(0, (age / SHIMMER - lead) / 0.5));
+        var high = y(cell.at) - raise(Math.floor(cell.at / columns));
+        if (high >= top) {
+          context.globalAlpha = 0.75 * Math.sin(Math.PI * lit);
+          context.fillRect(x(cell.at) + 0.5, high + 0.5, size - 1, size - 1);
+        }
+      });
+      context.globalAlpha = 1;
+    }
+
+    var piece = clearTimer ? null : state.piece;
     if (piece) {
       var fill = colour(piece.kind);
       var far = logic.dropDistance(state) * columns;
@@ -173,6 +255,10 @@
       cells.forEach(function (at) {
         if (y(at + far) >= top) {
           context.strokeRect(x(at) + 1.5, y(at + far) + 1.5, size - 3, size - 3);
+          context.fillStyle = fill;
+          context.globalAlpha = 0.1;
+          context.fillRect(x(at) + 1.5, y(at + far) + 1.5, size - 3, size - 3);
+          context.globalAlpha = 0.45;
         }
       });
       context.globalAlpha = 1;
@@ -182,15 +268,40 @@
         }
       });
     }
+    if (effect && effect.rows.length && going >= 0 && going < SPARKS) {
+      sparks(context, size, going / SPARKS);
+    }
+  }
 
-    // Cleared rows flash over the stack that has already moved down.
-    if (effect && effect.rows.length) {
-      context.fillStyle = colour("flash");
-      context.globalAlpha = 0.85 * (1 - passed);
-      effect.rows.forEach(function (at) {
-        context.fillRect(left, top + (at - logic.HIDDEN) * size, columns * size, size);
-      });
-      context.globalAlpha = 1;
+  // Every square of a cleared row throws a spark, which arcs and fades.
+  function sparks(context, size, passed) {
+    var columns = logic.COLUMNS;
+    effect.rows.forEach(function (row, i) {
+      for (var column = 0; column < columns; column += 1) {
+        // Scattered, but the same from frame to frame.
+        var seed = (column * 7 + i * 13) % 10 / 10;
+        var across = (column - (columns - 1) / 2) * 0.5 + (seed - 0.5) * 2;
+        var up = 3 + seed * 5 + (effect.rows.length - i);
+        var x = (column + 0.5 + across * passed) * size;
+        var y = (row - logic.HIDDEN + 0.5 - up * passed + 9 * passed * passed) * size;
+        var side = size * 0.4 * (1 - passed);
+        context.globalAlpha = 1 - passed * passed;
+        context.fillStyle = colour(effect.before[row * columns + column]);
+        context.fillRect(x - side / 2, y - side / 2, side, side);
+      }
+    });
+    context.globalAlpha = 1;
+  }
+
+  // The rim of the well lights up. It glows where it is; nothing moves.
+  function glow() {
+    if (!still.matches && well.animate) {
+      var tint = colour("i");
+      well.animate([
+        { boxShadow: "0 0 0 0 " + tint, borderColor: tint },
+        { boxShadow: "0 0 28px 6px " + tint, borderColor: tint, offset: 0.35 },
+        { boxShadow: "0 0 0 0 transparent" }
+      ], { duration: BLINK + SPARKS, easing: "ease-out" });
     }
   }
 
@@ -203,13 +314,64 @@
     }
   }
 
-  function setEffect(rows, streak, kind) {
+  // before is the board with the piece in it, ahead of any rows going.
+  function setEffect(rows, streak, kind, before, cells) {
     if (still.matches) {
       return;
     }
-    effect = { at: window.performance.now(), rows: rows, streak: streak, kind: kind };
+    var columns = logic.COLUMNS;
+    // How far each row of the new board has come down.
+    var lift = [];
+    var to = rows.length;
+    for (var from = 0; from < logic.ROWS; from += 1) {
+      if (rows.indexOf(from) === -1) {
+        lift[to] = to - from;
+        to += 1;
+      }
+    }
+    var first = Math.min.apply(null, cells.map(function (at) { return at % columns; }));
+    var placed = [];
+    cells.forEach(function (at) {
+      var row = Math.floor(at / columns);
+      if (rows.indexOf(row) === -1) {
+        var under = rows.filter(function (gone) { return gone > row; }).length;
+        placed.push({ at: at + under * columns, across: at % columns - first });
+      }
+    });
+    effect = {
+      at: window.performance.now(), rows: rows, streak: streak, kind: kind,
+      big: rows.length === 4, wait: rows.length === 4 ? BLINK : 0,
+      before: before, lift: lift, placed: placed
+    };
     if (!frame) {
       frame = window.requestAnimationFrame(animate);
+    }
+  }
+
+  // What a clear of two rows or more was worth, shown briefly over the well.
+  function showBonus(name, points, big, extra) {
+    var node = byId("bonus");
+    if (!node.animate) {
+      return;
+    }
+    hideBonus();
+    node.classList.toggle("special", big);
+    byId("bonus-name").textContent = name;
+    byId("bonus-points").textContent = "+" + points;
+    byId("bonus-extra").textContent = extra;
+    var from = still.matches ? "none" : "translateY(8px) scale(0.9)";
+    popup = node.animate([
+      { opacity: 0, transform: from },
+      { opacity: 1, transform: "none", offset: 0.15 },
+      { opacity: 1, transform: "none", offset: 0.75 },
+      { opacity: 0, transform: "none" }
+    ], { duration: 1100, easing: "ease-out" });
+  }
+
+  function hideBonus() {
+    if (popup) {
+      popup.cancel();
+      popup = null;
     }
   }
 
@@ -244,7 +406,8 @@
     nextCanvas.setAttribute("aria-label",
       queue.length ? "Next pieces: " + queue.join(", ").toUpperCase() : "Next pieces");
 
-    byId("score").textContent = state ? state.score : 0;
+    setScore(state ? state.score : 0);
+    byId("meter").style.width = (state ? state.rows % 10 : 0) * 10 + "%";
     byId("level").textContent = state ? state.level : 1;
     byId("lines").textContent = state ? state.rows : 0;
     byId("best").textContent = best;
@@ -301,7 +464,7 @@
       return;
     }
     clearLock();
-    lockTimer = window.setTimeout(set, spent ? 0 : LOCK_DELAY);
+    lockTimer = window.setTimeout(set, spent ? 0 : logic.lockDelay(state.level));
   }
 
   function tick() {
@@ -314,10 +477,18 @@
     schedule();
   }
 
+  // The board as it will be with the piece set, for drawing the clear.
+  function withPiece(board, piece) {
+    var filled = board.slice();
+    logic.squares(piece).forEach(function (at) { filled[at] = piece.kind; });
+    return filled;
+  }
+
   function set() {
     clearLock();
-    var kind = state.piece.kind;
-    landed(logic.lock(state), kind, null);
+    var piece = state.piece;
+    var board = state.board.slice();
+    landed(logic.lock(state), piece, withPiece(board, piece), null);
   }
 
   function finish() {
@@ -325,41 +496,148 @@
     halt();
     saveBest();
     var record = state.score > bestBefore;
-    showCover(record ? "New best" : "Game over", state.score + " points", "Play again");
-    status.textContent = "Game over. " + state.score + " points" + (record ? ", a new best." : ".");
-    sound.play(record ? "win" : "lose");
+    var title = state.complete ? "You made it" : record ? "New best" : "Game over";
+    var note = [state.score + " points · " + state.rows + " lines · level " + state.level];
+    if (topCombo > 1 || fours) {
+      note.push("Best combo ×" + topCombo + " · Four rows " + fours);
+    }
+    if (bestBefore && state.score < bestBefore) {
+      note.push((bestBefore - state.score) + " short of your best");
+    }
+    showCover(title, note.join("\n"), "Play again");
+    status.textContent = title + ". " + state.score + " points" + (record ? ", a new best." : ".");
+    sound.play(record || state.complete ? "record" : "over");
     render();
   }
 
-  // Said aloud only: nothing is laid over the well during play.
-  function announce(result) {
-    var name = ["", "Single", "Double", "Triple", "Four rows"][result.count];
-    status.textContent = name + ", plus " + result.points + ".";
+  // A small swell on a number that has just earned it.
+  function pop(id) {
+    var node = byId(id);
+    if (!still.matches && node.animate) {
+      node.animate([{ transform: "scale(1)" }, { transform: "scale(1.35)", offset: 0.35 },
+        { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
+    }
   }
 
-  // Play carries straight on; the effects run over the top.
-  function landed(result, kind, streak) {
-    clearLock();
-    drag = null;
-    saveBest();
-    if (result.count) {
-      sound.play(result.count === 4 ? "quad" : "clear");
-      announce(result);
-    } else {
-      sound.play("lock");
-    }
-    setEffect(result.rows, streak, kind);
-    if (state.over) {
-      finish();
+  // Big awards run up on screen; small ones just appear.
+  function setScore(target) {
+    window.cancelAnimationFrame(counting);
+    var from = shown;
+    if (still.matches || target - from < 50) {
+      shown = target;
+      byId("score").textContent = target;
       return;
     }
+    var began = window.performance.now();
+    pop("score");
+    (function count() {
+      var passed = Math.max(0, Math.min(1, (window.performance.now() - began) / 500));
+      shown = Math.round(from + (target - from) * (1 - Math.pow(1 - passed, 3)));
+      byId("score").textContent = shown;
+      if (passed < 1) {
+        counting = window.requestAnimationFrame(count);
+      }
+    })();
+  }
+
+  function announce(result, levelled) {
+    var rows = ["", "Single", "Double", "Triple", "Four rows"][result.count];
+    var name = rows;
+    if (result.spin) {
+      name = (result.spin === "mini" ? "Mini T-spin" : "T-spin") +
+        (rows ? " " + rows.toLowerCase() : "");
+    }
+    if (result.again) {
+      name = "Back-to-back " + name;
+    }
+    if (result.emptied) {
+      name += ", board cleared";
+    }
+    var extra = [];
+    if (result.combo > 0) {
+      extra.push("Combo ×" + (result.combo + 1));
+    }
+    if (levelled) {
+      extra.push("Level " + state.level);
+      pop("level");
+    }
+    // Once a game, the moment the old best goes by.
+    if (!beaten && bestBefore && state.score > bestBefore) {
+      beaten = true;
+      extra.push("New best!");
+      pop("best");
+    }
+    status.textContent = [name + ", plus " + result.points].concat(extra).join(". ") + ".";
+    showBonus(name, result.points, result.count === 4, extra.join(" · "));
+  }
+
+  function carryOn() {
+    clearTimer = 0;
     ground(false);
     render();
     schedule();
   }
 
+  // The stack lands, and anything that earned a call of its own gets one.
+  function afterClear(levelled, emptied) {
+    sound.play("settle");
+    if (emptied) {
+      sound.play("record");
+      music.duck();
+    } else if (levelled) {
+      sound.play("level");
+      music.duck();
+    }
+    carryOn();
+  }
+
+  // Clearing rows holds play for a breath. Otherwise it goes straight on.
+  function landed(result, piece, before, streak, hard) {
+    clearLock();
+    drag = null;
+    saveBest();
+    sound.play(hard ? "drop" : "lock");
+    var levelled = result.count > 0 && !state.complete &&
+      logic.newLevel(state.rows, result.count);
+    if (result.count) {
+      topCombo = Math.max(topCombo, result.combo + 1);
+      fours += result.count === 4 ? 1 : 0;
+      // Each clear in a row sounds a step higher.
+      sound.play(["clear", "clear2", "clear3", "quad"][result.count - 1],
+        Math.pow(2, Math.min(result.combo, 8) / 12));
+      if (result.count === 4) {
+        music.duck();
+      }
+      pop("lines");
+    }
+    if (result.spin) {
+      sound.play("spin");
+    }
+    if (result.count || result.spin) {
+      announce(result, levelled);
+    }
+    if (result.count === 4) {
+      glow();
+    }
+    setEffect(result.rows, streak, piece.kind, before, logic.squares(piece));
+    if (state.over) {
+      finish();
+    } else if (result.count) {
+      window.clearTimeout(fallTimer);
+      // Four rows take longer, for the blinking, when there is any.
+      var wait = result.count === 4 && !still.matches ? BLINK : 0;
+      clearTimer = window.setTimeout(function () { afterClear(levelled, result.emptied); },
+        wait + CLEAR);
+      render();
+    } else {
+      carryOn();
+    }
+  }
+
   function halt() {
     window.clearTimeout(fallTimer);
+    window.clearTimeout(clearTimer);
+    clearTimer = 0;
     clearLock();
     releaseAll();
     drag = null;
@@ -370,8 +648,14 @@
     saveBest();
     asking = false;
     effect = null;
+    hideBonus();
     music.rewind();
     bestBefore = best;
+    beaten = false;
+    topCombo = 0;
+    fours = 0;
+    window.cancelAnimationFrame(counting);
+    shown = 0;
     state = logic.newGame();
     phase = "playing";
     cover.hidden = true;
@@ -420,14 +704,15 @@
     schedule();
   }
 
-  function act(action) {
-    if (phase !== "playing") {
+  // repeated marks the steps a held key takes after its first.
+  function act(action, repeated) {
+    if (phase !== "playing" || clearTimer) {
       return;
     }
     if (action === "hard") {
       var piece = state.piece;
       var far = logic.dropDistance(state);
-      var kind = piece.kind;
+      var board = state.board.slice();
       // The highest block in each column leaves a streak behind it.
       var tops = {};
       piece.cells.forEach(function (c) {
@@ -439,12 +724,13 @@
       }) : null;
       var result = logic.hardDrop(state);
       if (result) {
-        landed(result, kind, streak);
+        landed(result, piece, withPiece(board, piece), streak, true);
       }
       return;
     }
     if (action === "hold") {
       if (logic.hold(state)) {
+        sound.play("hold");
         clearLock();
         if (state.over) {
           finish();
@@ -463,14 +749,14 @@
         ground(false);
         // The next fall counts from this push.
         schedule();
-        byId("score").textContent = state.score;
+        setScore(state.score);
       }
     } else {
       moved = action === "rotate" || action === "back"
         ? logic.rotate(state, action === "back" ? -1 : 1)
         : logic.move(state, action === "left" ? -1 : 1);
       if (moved) {
-        sound.play(action === "left" || action === "right" ? "shift" : "rotate");
+        sound.play(action === "rotate" || action === "back" ? "rotate" : repeated ? "glide" : "shift");
         ground(true);
       }
     }
@@ -492,7 +778,7 @@
       return;
     }
     shiftTimer = window.setTimeout(function again() {
-      act(action);
+      act(action, true);
       shiftTimer = window.setTimeout(again, SHIFT_EVERY);
     }, SHIFT_DELAY);
   }
@@ -711,6 +997,20 @@
 
   musicToggle.setAttribute("aria-checked", musicOn ? "true" : "false");
   musicToggle.addEventListener("click", toggleMusic);
+
+  // Opening Options pauses the game and its music, so a moving slider plays a
+  // little of it to judge by.
+  volumeSlider.value = volume;
+  volumeSlider.addEventListener("input", function () {
+    volume = Number(volumeSlider.value);
+    write(VOLUME_KEY, String(volume));
+    music.setVolume(volume / 100);
+    window.clearTimeout(sampling);
+    if (musicOn && phase !== "playing") {
+      music.set(true, state ? state.level : 1, false);
+      sampling = window.setTimeout(score, 1500);
+    }
+  });
 
   reset.addEventListener("click", function () {
     best = 0;

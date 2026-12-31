@@ -89,9 +89,11 @@ test("full rows clear and the rows above move down as they are", () => {
 
 test("two four-row clears running are worth half as much again", () => {
   const state = game();
+  state.board[(ROWS - 5) * COLUMNS + 9] = "t"; // left over, so never empty
   stack(state, 4, 0);
   upright(state, 0);
   assert.equal(logic.hardDrop(state).points, 800);
+  state.board[(ROWS - 5) * COLUMNS + 9] = "t";
   stack(state, 4, 0);
   upright(state, 0);
   const second = logic.hardDrop(state);
@@ -139,4 +141,75 @@ test("the game ends when the stack reaches the top", () => {
   for (let i = 0; i < 60 && !state.over; i += 1) logic.hardDrop(state);
   assert.equal(state.over, true);
   assert.equal(state.piece, null);
+});
+
+test("a new level is every tenth row", () => {
+  assert.strictEqual(logic.newLevel(9, 1), false);
+  assert.strictEqual(logic.newLevel(10, 1), true);
+  assert.strictEqual(logic.newLevel(12, 4), true);
+  assert.strictEqual(logic.newLevel(14, 4), false);
+});
+
+// A T pointing down into a notch in the bottom row, under an overhang.
+function notch(state) {
+  stack(state, 1, 4);
+  for (const column of [0, 1, 2, 6, 7, 8, 9]) state.board[(ROWS - 2) * COLUMNS + column] = "o";
+  state.board[(ROWS - 2) * COLUMNS + 2] = null;
+  state.board[(ROWS - 3) * COLUMNS + 3] = "o";
+  state.piece = logic.makePiece("t");
+  logic.rotate(state, 1);
+  logic.rotate(state, 1);
+  state.piece.x = 3;
+  state.piece.y = ROWS - 3;
+}
+
+test("a T turned into a tight gap is a T-spin", () => {
+  const state = game();
+  notch(state);
+  const result = logic.lock(state);
+  assert.equal(result.spin, "full");
+  assert.equal(result.count, 1);
+  assert.equal(result.points, 800);
+});
+
+test("the same place reached by moving is not", () => {
+  const state = game();
+  notch(state);
+  state.piece.spun = false;
+  const result = logic.lock(state);
+  assert.equal(result.spin, "");
+  assert.equal(result.points, 100);
+});
+
+test("emptying the board earns a bonus", () => {
+  const state = game();
+  stack(state, 2, 0);
+  upright(state, 0);
+  state.board[(ROWS - 3) * COLUMNS] = null;
+  stack(state, 4, 0);
+  const result = logic.hardDrop(state);
+  assert.equal(result.emptied, true);
+  assert.equal(result.points, 800 + 2000);
+});
+
+test("from level 20 pieces land at once and set sooner", () => {
+  const state = game();
+  state.level = 20;
+  logic.move(state, -1);
+  assert.equal(logic.dropDistance(state), 0);
+  assert.equal(logic.lockDelay(19), 500);
+  assert.equal(logic.lockDelay(20), 450);
+  assert.equal(logic.lockDelay(30), 150);
+});
+
+test("the game is completed after the rows of level 30", () => {
+  const state = game();
+  state.rows = 298;
+  state.level = 30;
+  stack(state, 2, 0);
+  upright(state, 0);
+  logic.hardDrop(state);
+  assert.equal(state.complete, true);
+  assert.equal(state.over, true);
+  assert.equal(state.level, 30);
 });
