@@ -77,6 +77,7 @@
     var at = 0;
     var when = 0;
     var speed = tempo(1, false);
+    var loudness = 1;
 
     function voice(type, pitch, start, length, volume, drop) {
       var tone = context.createOscillator();
@@ -151,6 +152,7 @@
           context.resume().catch(function () {});
         }
         output = context.createGain();
+        output.gain.value = loudness;
         output.connect(context.destination);
         when = context.currentTime + 0.05;
         book();
@@ -179,6 +181,26 @@
           start();
         } else {
           stop();
+        }
+      },
+      // Steps back for a big moment, then returns.
+      duck: function () {
+        if (output && output.gain.linearRampToValueAtTime) {
+          var now = context.currentTime;
+          output.gain.cancelScheduledValues(now);
+          output.gain.setValueAtTime(loudness * 0.3, now);
+          output.gain.setValueAtTime(loudness * 0.3, now + 0.45);
+          output.gain.linearRampToValueAtTime(loudness, now + 1.1);
+        }
+      },
+      // From 0 to 1, heard at once.
+      setVolume: function (value) {
+        loudness = value;
+        if (output) {
+          if (output.gain.cancelScheduledValues) {
+            output.gain.cancelScheduledValues(0);
+          }
+          output.gain.value = value;
         }
       },
       rewind: function () {

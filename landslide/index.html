@@ -41,6 +41,10 @@
 
       <div class="group">
         <button type="button" id="music-toggle" class="option-row sound-toggle" role="switch" aria-checked="true">Music</button>
+        <label class="option-row volume">
+          <span>Music volume</span>
+          <input type="range" id="music-volume" min="0" max="100" step="5" value="100">
+        </label>
         <button type="button" id="sound-toggle" class="option-row sound-toggle" role="switch" aria-checked="true">Sound effects</button>
       </div>
 
@@ -65,13 +69,14 @@
           <dl class="stats">
             <div><dt>Score</dt><dd id="score">0</dd></div>
             <div><dt>Level</dt><dd id="level">1</dd></div>
-            <div><dt>Lines</dt><dd id="lines">0</dd></div>
+            <div><dt>Lines</dt><dd id="lines">0</dd><dd class="meter" aria-hidden="true"><span id="meter"></span></dd></div>
             <div><dt>Best</dt><dd id="best">0</dd></div>
           </dl>
         </div>
 
         <div class="well-wrap">
           <div id="well" class="well" role="img" aria-label="Well, 10 wide and 20 tall"><canvas></canvas></div>
+          <div id="bonus" class="bonus" aria-hidden="true"><span id="bonus-name"></span><strong id="bonus-points"></strong><small id="bonus-extra"></small></div>
         </div>
 
         <div class="side">
@@ -133,8 +138,11 @@
     <ul>
       <li>1 to 4 rows at once: 100, 300, 500 or 800, times the level.</li>
       <li>Clearing with piece after piece earns a bonus.</li>
-      <li>Four rows twice running is worth half as much again.</li>
-      <li>The pieces speed up every 10 rows.</li>
+      <li>Turn a T piece into a tight gap for a T-spin, worth much more.</li>
+      <li>Four rows or T-spin clears in a row are worth half as much again.</li>
+      <li>Leaving the board empty earns a large bonus.</li>
+      <li>The pieces speed up every 10 rows. From level 20 they land at once.</li>
+      <li>Clear the rows of level 30 to finish the game.</li>
     </ul>
   </template>
   <script src="../help.js"></script>
