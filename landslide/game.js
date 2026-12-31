@@ -7,9 +7,9 @@
   var MUTE_KEY = "landslide.muted";
   var MUSIC_KEY = "landslide.music";
   var DANGER_ROWS = 14; // a stack this tall hurries the music
-  var SHIFT_DELAY = 130; // held left or right: wait, then run
-  var SHIFT_EVERY = 30;
-  var DROP_EVERY = 30;
+  var SHIFT_DELAY = 170; // held left or right: wait, then run
+  var SHIFT_EVERY = 50;
+  var DROP_EVERY = 50;
   var LOCK_DELAY = 500;
   var EFFECT = 140; // how long a flash or drop streak lasts
 
