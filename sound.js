@@ -126,9 +126,18 @@
   // The stack coming down after a clear.
   CUES.settle = layered(wood(NOTE.A2, 0, 0.2, 0.34).concat(wood(NOTE.E3, 0.05, 0.14, 0.16)), true);
 
+  // The rows being swiped away: a faint breath of air, passing from left to
+  // right as three soft, overlapping puffs, in step with the sweep on screen.
+  function swoosh(offset) {
+    return [-0.7, 0, 0.7].map(function (pan, i) {
+      return add(noise("bandpass", 2200 + i * 900, offset + i * 0.065, 0.17, 0.018, 4200 + i * 1400),
+        { attack: 0.08, pan: pan, wet: 0.3 });
+    });
+  }
+
   // Rewards: the same bells, more of them for more rows.
   function cleared(names) {
-    return layered([air(500, 3500, 0, 0.26, 0.16)].concat(run(names, 0.05, 0.07, 0.11)));
+    return layered(swoosh(0).concat(run(names, 0.08, 0.07, 0.11)));
   }
   CUES.clear = cleared(["A5", "E6"]);
   CUES.clear2 = cleared(["A5", "C6", "E6"]);
@@ -136,8 +145,7 @@
   // Four rows: two bells with the blinking, then a chord and a long run.
   CUES.quad = layered([
     bell(NOTE.A4, 0, 0.12, -0.3), bell(NOTE.E5, 0.135, 0.13, 0.3),
-    air(400, 3500, 0.06, 0.34, 0.2)
-  ].concat(wood(NOTE.A2, 0.27, 0.5, 0.45), [NOTE.A3, NOTE.E4, NOTE.A4, NOTE.C5].map(function (frequency) {
+  ].concat(swoosh(0.27), wood(NOTE.A2, 0.27, 0.5, 0.45), [NOTE.A3, NOTE.E4, NOTE.A4, NOTE.C5].map(function (frequency) {
     return add(tone("triangle", frequency, 0.27, 0.7, 0.07), { attack: 0.03, wet: 0.4 });
   }), run(["A5", "C6", "D6", "E6", "G6", "A6"], 0.29, 0.065, 0.1)));
   CUES.spin = layered([air(2500, 900, 0, 0.14, 0.12)].concat(run(["D6", "E6", "G6"], 0.08, 0.07, 0.11)));

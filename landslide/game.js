@@ -583,10 +583,8 @@
     sound.play("settle");
     if (emptied) {
       sound.play("record");
-      music.duck();
     } else if (levelled) {
       sound.play("level");
-      music.duck();
     }
     carryOn();
   }
@@ -605,9 +603,6 @@
       // Each clear in a row sounds a step higher.
       sound.play(["clear", "clear2", "clear3", "quad"][result.count - 1],
         Math.pow(2, Math.min(result.combo, 8) / 12));
-      if (result.count === 4) {
-        music.duck();
-      }
       pop("lines");
     }
     if (result.spin) {
